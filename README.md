@@ -109,3 +109,60 @@ Accéder ou se maintenir sans autorisation dans un système informatique, ou en 
 est un délit en France (articles 323-1 à 323-3 du Code pénal), y compris sur le réseau de l'université.
 Les essais d'attaque de ce projet ne visent que l'automate simulé, sur le poste local ou sur le réseau
 isolé de la salle de TP.
+
+## Script d'audit Modbus
+
+Le script `cli/modbus_audit.py` joue le rôle d'un poste non autorisé sur le réseau. Il n'a ni mot de passe
+ni documentation : seulement un client Modbus, comme l'IHM.
+
+```
+uv run cli/modbus_audit.py identify                 # sonde les adresses qui répondent dans chaque bloc
+uv run cli/modbus_audit.py read --watch             # lit toutes les variables chaque seconde
+uv run cli/modbus_audit.py write coil 0 0           # arrête le régleur
+uv run cli/modbus_audit.py write register 0 22000   # change la consigne
+uv run cli/modbus_audit.py report                   # résumé Markdown dans docs/rapport-audit.md
+```
+
+Garde-fous intégrés au script :
+
+- **Liste blanche** : seule la cible 127.0.0.1 est acceptée ; toute autre adresse doit être ajoutée avec `--allow`.
+- **Confirmation** : chaque écriture demande « oui » avant d'être envoyée (`--yes` pour une démonstration).
+- **Journal** : chaque action est horodatée dans `logs/audit.log`.
+
+## Scénarios d'attaque
+
+Six scénarios ont été joués sur l'automate pendant que l'IHM supervisait le poste.
+Le compte rendu complet, avec les mesures et les captures, est dans
+[docs/analyse-risques.md](docs/analyse-risques.md).
+
+| Scénario | Commande | Ce qu'on observe |
+|---|---|---|
+| Reconnaissance | `identify` | La carte mémoire se retrouve sans documentation |
+| Espionnage | `read` | Tension, prise et charge sont lues sans mot de passe |
+| Arrêt du régleur | `write coil 0 0` | Plus de régulation, sans alarme immédiate |
+| Prises forcées | `write coil 1 0` puis `write coil 3 1` | La tension perd 1,2 kV en 2 s |
+| Consigne de 22 kV | `write register 0 22000` | Appliquée : le quartier est alimenté à 21,6 kV |
+| Consigne de 30 kV | `write register 0 30000` | Refusée par l'automate, alarme DI 3 |
+
+Deux points ressortent :
+
+- **Une consigne hors plage est bloquée, une consigne plausible ne l'est pas.** À 30 kV, l'automate refuse
+  la valeur et seul le voyant « Consigne refusée » s'allume. À 22 kV, la consigne est appliquée et l'IHM
+  l'affiche comme si un opérateur l'avait réglée : rien ne permet de voir qu'elle vient d'un intrus.
+- **La tension mesurée est lisible par tous, mais pas modifiable.** Modbus n'a aucune fonction d'écriture
+  pour les registres d'entrée (IR). L'intrus peut seulement changer la tension réelle en agissant sur le
+  procédé. Un attaquant placé entre l'IHM et l'automate pourrait en revanche fausser l'affichage.
+
+Ces scénarios sont rejoués automatiquement par `uv run pytest` (fichier `tests/test_attaques.py`).
+
+## Contre-mesures
+
+Déjà en place dans le projet :
+
+- l'automate refuse les consignes hors plage et allume une alarme ;
+- les mesures et les alarmes sont en lecture seule (IR et DI) ;
+- le script d'audit ne vise que les adresses autorisées.
+
+À mettre en place sur un vrai réseau : segmentation en zones (IEC 62443), pare-feu qui filtre les
+écritures Modbus, liste blanche des clients autorisés, Modbus/TCP Security (TLS, port 802) et détection
+des commandes que l'IHM n'a pas envoyées.
