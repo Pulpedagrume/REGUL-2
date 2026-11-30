@@ -20,3 +20,6 @@ package-lock.json
 .idea/
 .DS_Store
 Thumbs.db
+
+# Journal du script d audit (local)
+logs/
