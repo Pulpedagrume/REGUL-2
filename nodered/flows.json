@@ -1,0 +1,1171 @@
+[
+  {
+    "id": "rg_modbus",
+    "type": "modbus-client",
+    "name": "Automate (127.0.0.1:502, unit id 1)",
+    "clienttype": "tcp",
+    "bufferCommands": true,
+    "stateLogEnabled": false,
+    "queueLogEnabled": false,
+    "failureLogEnabled": true,
+    "tcpHost": "127.0.0.1",
+    "tcpPort": 502,
+    "tcpType": "DEFAULT",
+    "serialPort": "/dev/ttyUSB",
+    "serialType": "RTU-BUFFERD",
+    "serialBaudrate": 9600,
+    "serialDatabits": 8,
+    "serialStopbits": 1,
+    "serialParity": "none",
+    "serialConnectionDelay": 100,
+    "serialAsciiResponseStartDelimiter": "0x3A",
+    "unit_id": 1,
+    "commandDelay": 1,
+    "clientTimeout": 1000,
+    "reconnectOnTimeout": true,
+    "reconnectTimeout": 2000,
+    "parallelUnitIdsAllowed": true,
+    "showErrors": false,
+    "showWarnings": true,
+    "showLogs": true
+  },
+  {
+    "id": "rg_base",
+    "type": "ui-base",
+    "name": "Régulation de tension",
+    "path": "/dashboard",
+    "appIcon": "",
+    "includeClientData": true,
+    "acceptsClientConfig": [
+      "ui-notification",
+      "ui-control"
+    ],
+    "showPathInSidebar": false,
+    "headerContent": "page",
+    "navigationStyle": "default",
+    "titleBarStyle": "default",
+    "showReconnectNotification": true,
+    "notificationDisplayTime": 1,
+    "showDisconnectNotification": true,
+    "allowInstall": false
+  },
+  {
+    "id": "rg_theme",
+    "type": "ui-theme",
+    "name": "Thème régulation",
+    "colors": {
+      "surface": "#fcfcfd",
+      "primary": "#0d74ce",
+      "bgPage": "#f4f6f9",
+      "groupBg": "#ffffff",
+      "groupOutline": "#d9d9e0"
+    },
+    "sizes": {
+      "density": "compact",
+      "pagePadding": "6px",
+      "groupGap": "8px",
+      "groupBorderRadius": "6px",
+      "widgetGap": "6px"
+    }
+  },
+  {
+    "id": "rg_page",
+    "type": "ui-page",
+    "name": "Poste HTB/HTA",
+    "ui": "rg_base",
+    "path": "/regulation",
+    "icon": "home",
+    "layout": "grid",
+    "theme": "rg_theme",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": 0,
+        "cols": 3
+      },
+      {
+        "name": "Tablet",
+        "px": 576,
+        "cols": 6
+      },
+      {
+        "name": "Small Desktop",
+        "px": 768,
+        "cols": 9
+      },
+      {
+        "name": "Desktop",
+        "px": 1024,
+        "cols": 12
+      }
+    ],
+    "tabs": [],
+    "order": 1,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "rg_g_kpi",
+    "type": "ui-group",
+    "name": "Mesures",
+    "page": "rg_page",
+    "width": 12,
+    "height": 1,
+    "order": 1,
+    "showTitle": false,
+    "className": "",
+    "visible": true,
+    "disabled": false,
+    "groupType": "default",
+    "keepLoaded": false,
+    "tab": ""
+  },
+  {
+    "id": "rg_g_gauge",
+    "type": "ui-group",
+    "name": "Tension de sortie",
+    "page": "rg_page",
+    "width": 3,
+    "height": 1,
+    "order": 2,
+    "showTitle": true,
+    "className": "",
+    "visible": true,
+    "disabled": false,
+    "groupType": "default",
+    "keepLoaded": false,
+    "tab": ""
+  },
+  {
+    "id": "rg_g_tap",
+    "type": "ui-group",
+    "name": "Prise du régleur",
+    "page": "rg_page",
+    "width": 3,
+    "height": 1,
+    "order": 3,
+    "showTitle": true,
+    "className": "",
+    "visible": true,
+    "disabled": false,
+    "groupType": "default",
+    "keepLoaded": false,
+    "tab": ""
+  },
+  {
+    "id": "rg_g_alarm",
+    "type": "ui-group",
+    "name": "Alarmes et état",
+    "page": "rg_page",
+    "width": 3,
+    "height": 1,
+    "order": 4,
+    "showTitle": true,
+    "className": "",
+    "visible": true,
+    "disabled": false,
+    "groupType": "default",
+    "keepLoaded": false,
+    "tab": ""
+  },
+  {
+    "id": "rg_g_cmd",
+    "type": "ui-group",
+    "name": "Commandes",
+    "page": "rg_page",
+    "width": 3,
+    "height": 1,
+    "order": 5,
+    "showTitle": true,
+    "className": "",
+    "visible": true,
+    "disabled": false,
+    "groupType": "default",
+    "keepLoaded": false,
+    "tab": ""
+  },
+  {
+    "id": "rg_g_cu",
+    "type": "ui-group",
+    "name": "Courbe de tension",
+    "page": "rg_page",
+    "width": 6,
+    "height": 1,
+    "order": 6,
+    "showTitle": false,
+    "className": "",
+    "visible": true,
+    "disabled": false,
+    "groupType": "default",
+    "keepLoaded": false,
+    "tab": ""
+  },
+  {
+    "id": "rg_g_ct",
+    "type": "ui-group",
+    "name": "Courbe de prise",
+    "page": "rg_page",
+    "width": 3,
+    "height": 1,
+    "order": 7,
+    "showTitle": false,
+    "className": "",
+    "visible": true,
+    "disabled": false,
+    "groupType": "default",
+    "keepLoaded": false,
+    "tab": ""
+  },
+  {
+    "id": "rg_g_reg",
+    "type": "ui-group",
+    "name": "Consignes",
+    "page": "rg_page",
+    "width": 3,
+    "height": 1,
+    "order": 8,
+    "showTitle": true,
+    "className": "",
+    "visible": true,
+    "disabled": false,
+    "groupType": "default",
+    "keepLoaded": false,
+    "tab": ""
+  },
+  {
+    "id": "rg_tab",
+    "type": "tab",
+    "label": "IHM poste HTB/HTA",
+    "disabled": false,
+    "info": "IHM de plc/server.py : lecture CO/DI/HR/IR toutes les 500 ms, commandes et consignes en écriture."
+  },
+  {
+    "id": "rg_note",
+    "type": "comment",
+    "z": "rg_tab",
+    "name": "Lire ceci d'abord",
+    "info": "Lecture : 4 nœuds Modbus Read (CO 0-3, DI 0-3, HR 0-1, IR 0-3) toutes les 500 ms.\n« Construire l'état » convertit les valeurs brutes en unités physiques (V -> kV, % x 100 -> %).\nÉcriture : interrupteurs et boutons -> coils ; consignes -> holding registers.\nCarte mémoire : docs/cartographie-memoire.md. Page : http://127.0.0.1:1880/dashboard/regulation",
+    "x": 150,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "rg_rd_co",
+    "type": "modbus-read",
+    "z": "rg_tab",
+    "name": "Lire CO 0-3 (commandes)",
+    "topic": "co",
+    "dataType": "Coil",
+    "adr": "0",
+    "quantity": "4",
+    "showStatusActivities": false,
+    "logIOActivities": false,
+    "showErrors": false,
+    "showWarnings": true,
+    "unitid": "1",
+    "rate": "500",
+    "rateUnit": "ms",
+    "delayOnStart": false,
+    "enableDeformedMessages": false,
+    "startDelayTime": "",
+    "server": "rg_modbus",
+    "useIOFile": false,
+    "ioFile": "",
+    "useIOForPayload": false,
+    "emptyMsgOnFail": false,
+    "x": 170,
+    "y": 100,
+    "wires": [
+      [
+        "rg_fn_state"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "rg_rd_di",
+    "type": "modbus-read",
+    "z": "rg_tab",
+    "name": "Lire DI 0-3 (alarmes)",
+    "topic": "di",
+    "dataType": "Input",
+    "adr": "0",
+    "quantity": "4",
+    "showStatusActivities": false,
+    "logIOActivities": false,
+    "showErrors": false,
+    "showWarnings": true,
+    "unitid": "1",
+    "rate": "500",
+    "rateUnit": "ms",
+    "delayOnStart": false,
+    "enableDeformedMessages": false,
+    "startDelayTime": "",
+    "server": "rg_modbus",
+    "useIOFile": false,
+    "ioFile": "",
+    "useIOForPayload": false,
+    "emptyMsgOnFail": false,
+    "x": 170,
+    "y": 150,
+    "wires": [
+      [
+        "rg_fn_state"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "rg_rd_hr",
+    "type": "modbus-read",
+    "z": "rg_tab",
+    "name": "Lire HR 0-1 (consignes)",
+    "topic": "hr",
+    "dataType": "HoldingRegister",
+    "adr": "0",
+    "quantity": "2",
+    "showStatusActivities": false,
+    "logIOActivities": false,
+    "showErrors": false,
+    "showWarnings": true,
+    "unitid": "1",
+    "rate": "500",
+    "rateUnit": "ms",
+    "delayOnStart": false,
+    "enableDeformedMessages": false,
+    "startDelayTime": "",
+    "server": "rg_modbus",
+    "useIOFile": false,
+    "ioFile": "",
+    "useIOForPayload": false,
+    "emptyMsgOnFail": false,
+    "x": 170,
+    "y": 200,
+    "wires": [
+      [
+        "rg_fn_state"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "rg_rd_ir",
+    "type": "modbus-read",
+    "z": "rg_tab",
+    "name": "Lire IR 0-3 (mesures)",
+    "topic": "ir",
+    "dataType": "InputRegister",
+    "adr": "0",
+    "quantity": "4",
+    "showStatusActivities": false,
+    "logIOActivities": false,
+    "showErrors": false,
+    "showWarnings": true,
+    "unitid": "1",
+    "rate": "500",
+    "rateUnit": "ms",
+    "delayOnStart": false,
+    "enableDeformedMessages": false,
+    "startDelayTime": "",
+    "server": "rg_modbus",
+    "useIOFile": false,
+    "ioFile": "",
+    "useIOForPayload": false,
+    "emptyMsgOnFail": false,
+    "x": 170,
+    "y": 250,
+    "wires": [
+      [
+        "rg_fn_state"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "rg_fn_state",
+    "type": "function",
+    "z": "rg_tab",
+    "name": "Construire l'état (unités physiques)",
+    "func": "// Garde la dernière lecture de chaque bloc, puis construit un état en unités physiques.\nif (!Array.isArray(msg.payload)) { return null; }\nflow.set(msg.topic, msg.payload);\nflow.set('last', Date.now());                         // pour détecter une perte de communication\nconst c = flow.get('co'), d = flow.get('di'), h = flow.get('hr'), i = flow.get('ir');\nif (!c || !d || !h || !i) { return null; }            // on attend les quatre blocs\n\nconst state = {\n    comm: true,\n    regulation: !!c[0], auto: !!c[1],                                   // CO 0, CO 1\n    alarmLow: !!d[0], alarmHigh: !!d[1], limit: !!d[2], rejected: !!d[3],  // DI 0 à 3\n    setpoint: h[0], deadband: h[1] / 100,                               // HR 0 (V), HR 1 (% x 100 -> %)\n    low: h[0] * (1 - h[1] / 10000), high: h[0] * (1 + h[1] / 10000),   // seuils déduits\n    u: i[0], tap: i[1], current: i[2], minutes: i[3]                    // IR 0 à 3\n};\nflow.set('state', state);\nconst kv = (v) => Number((v / 1000).toFixed(2));                       // V -> kV\n// Jauge et courbes : un point par lecture des mesures (IR) seulement, pour ne pas surcharger la page\nif (msg.topic !== 'ir') { return [{ payload: state }, null, null, null]; }\nreturn [\n    { payload: state },\n    { payload: kv(state.u) },\n    [ { topic: 'Tension', payload: kv(state.u) }, { topic: 'Seuil haut', payload: kv(state.high) },\n      { topic: 'Seuil bas', payload: kv(state.low) } ],\n    { topic: 'Prise', payload: state.tap }\n];",
+    "outputs": 4,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 450,
+    "y": 175,
+    "wires": [
+      [
+        "rg_tpl_kpi",
+        "rg_tpl_tap",
+        "rg_tpl_alarm",
+        "rg_fn_sync"
+      ],
+      [
+        "rg_gauge"
+      ],
+      [
+        "rg_chart_u"
+      ],
+      [
+        "rg_chart_tap"
+      ]
+    ]
+  },
+  {
+    "id": "rg_tick",
+    "type": "inject",
+    "z": "rg_tab",
+    "name": "Chaque seconde",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "1",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 150,
+    "y": 330,
+    "wires": [
+      [
+        "rg_fn_watch"
+      ]
+    ]
+  },
+  {
+    "id": "rg_fn_watch",
+    "type": "function",
+    "z": "rg_tab",
+    "name": "Communication perdue ?",
+    "func": "// Perte de communication : plus aucune lecture depuis 3 s -> on renvoie le dernier état avec comm = false.\nconst state = flow.get('state');\nif (!state || Date.now() - (flow.get('last') || 0) <= 3000) { return null; }\nreturn { payload: Object.assign({}, state, { comm: false }) };",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 330,
+    "wires": [
+      [
+        "rg_tpl_kpi",
+        "rg_tpl_tap",
+        "rg_tpl_alarm"
+      ]
+    ]
+  },
+  {
+    "id": "rg_fn_sync",
+    "type": "function",
+    "z": "rg_tab",
+    "name": "Synchroniser les commandes",
+    "func": "// Met les interrupteurs et les champs à jour avec l'état réel de l'automate,\n// seulement quand la valeur change (sinon l'IHM réécrirait un champ en pleine saisie).\nconst s = msg.payload;\nconst last = flow.get('sync') || {};\nconst out = [null, null, null, null];\nconst push = (idx, key, value) => { if (last[key] !== value) { out[idx] = { payload: value }; last[key] = value; } };\npush(0, 'regulation', s.regulation);\npush(1, 'auto', s.auto);\npush(2, 'setpoint', Number((s.setpoint / 1000).toFixed(2)));\npush(3, 'deadband', s.deadband);\nflow.set('sync', last);\nreturn out;",
+    "outputs": 4,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 720,
+    "y": 260,
+    "wires": [
+      [
+        "rg_sw_reg"
+      ],
+      [
+        "rg_sw_auto"
+      ],
+      [
+        "rg_num_set"
+      ],
+      [
+        "rg_num_band"
+      ]
+    ]
+  },
+  {
+    "id": "rg_tpl_kpi",
+    "type": "ui-template",
+    "z": "rg_tab",
+    "group": "rg_g_kpi",
+    "page": "",
+    "ui": "",
+    "name": "Mesures (tuiles)",
+    "order": 1,
+    "width": "12",
+    "height": "2",
+    "head": "",
+    "format": "<template>\n  <div>\n    <div v-if=\"!comm\" class=\"kp-lost\">COMMUNICATION PERDUE AVEC L'AUTOMATE : les valeurs affichées ne sont plus à jour</div>\n    <div class=\"kp\">\n      <div class=\"kp-tile\" :style=\"{ borderColor: uColor }\">\n        <div class=\"kp-label\">Tension de sortie</div>\n        <div class=\"kp-value\" :style=\"{ color: uColor }\">{{ kv(s.u) }} <small>kV</small></div>\n        <div class=\"kp-sub\">{{ uState }} – seuils {{ kv(s.low) }} à {{ kv(s.high) }} kV</div>\n      </div>\n      <div class=\"kp-tile\" style=\"border-color: #1976d2\">\n        <div class=\"kp-label\">Charge du quartier</div>\n        <div class=\"kp-value\" style=\"color: #1565c0\">{{ s.current }} <small>A</small></div>\n        <div class=\"kp-sub\">{{ Math.round((s.current || 0) / 950 * 100) }} % de la pointe du soir (950 A)</div>\n      </div>\n      <div class=\"kp-tile\" style=\"border-color: #e65100\">\n        <div class=\"kp-label\">Prise du régleur</div>\n        <div class=\"kp-value\" style=\"color: #e65100\">{{ tap }} <small>/ 17</small></div>\n        <div class=\"kp-sub\">{{ ecartTxt }} par rapport à la prise 9 (neutre)</div>\n      </div>\n      <div class=\"kp-tile\" style=\"border-color: #607d8b\">\n        <div class=\"kp-label\">Heure simulée</div>\n        <div class=\"kp-value\" style=\"color: #37474f\">{{ timeTxt }}</div>\n        <div class=\"kp-sub\">régleur {{ s.regulation ? 'en marche' : 'ARRÊTÉ' }} – mode {{ s.auto ? 'AUTO' : 'MANUEL' }}</div>\n      </div>\n    </div>\n  </div>\n</template>\n\n<script>\nexport default {\n  computed: {\n    s() { return (this.msg && this.msg.payload) ? this.msg.payload : {}; },\n    comm() { return this.s.comm !== false && this.s.tap !== undefined; },\n    tap() { const t = Number(this.s.tap); return (t >= 1 && t <= 17) ? t : 9; },\n    ecartTxt() { const d = (this.tap - 9) * 1.25; return (d > 0 ? '+' : '') + d.toFixed(2).replace('.', ',') + ' %'; },\n    uColor() {\n      if (!this.comm) { return '#9e9e9e'; }\n      if (this.s.u < this.s.low || this.s.u > this.s.high) { return '#f57c00'; }\n      return '#2e7d32';\n    },\n    uState() {\n      if (!this.comm) { return 'valeur figée'; }\n      if (this.s.u < this.s.low) { return 'trop basse'; }\n      if (this.s.u > this.s.high) { return 'trop haute'; }\n      return 'dans les seuils';\n    },\n    timeTxt() {\n      const m = Number(this.s.minutes) || 0;\n      return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');\n    }\n  },\n  methods: {\n    kv(v) { return ((Number(v) || 0) / 1000).toFixed(2).replace('.', ','); }\n  }\n}\n</script>\n\n<style>\n.kp { display: flex; gap: 10px; width: 100%; }\n.kp-tile { flex: 1; border-left: 6px solid #90a4ae; background: #f7f9fb; border-radius: 4px; padding: 2px 12px 3px; min-width: 0; }\n.kp-label { font-size: 11px; color: #607d8b; text-transform: uppercase; letter-spacing: 0.04em; }\n.kp-value { font-size: 28px; font-weight: 700; line-height: 1.1; }\n.kp-value small { font-size: 14px; font-weight: 600; }\n.kp-sub { font-size: 11px; color: #546e7a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.kp-lost { background: #d32f2f; color: #fff; font-weight: 700; text-align: center; padding: 4px; border-radius: 4px; margin-bottom: 6px; }\n</style>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 990,
+    "y": 100,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "rg_tpl_tap",
+    "type": "ui-template",
+    "z": "rg_tab",
+    "group": "rg_g_tap",
+    "page": "",
+    "ui": "",
+    "name": "Prise du régleur",
+    "order": 1,
+    "width": "3",
+    "height": "5",
+    "head": "",
+    "format": "<template>\n  <div class=\"tp\">\n    <div class=\"tp-ladder\">\n      <div v-for=\"i in 17\" :key=\"i\" class=\"tp-cell\" :class=\"{ cur: i === tap, neu: i === 9 }\">{{ i }}</div>\n    </div>\n    <div class=\"tp-scale\"><span>tension plus basse</span><span>9 = neutre</span><span>tension plus haute</span></div>\n    <div class=\"tp-big\">Prise <b>{{ tap }}</b> / 17 <span>({{ ecartTxt }})</span></div>\n    <div class=\"tp-note\">Chaque prise change la tension d'environ 1,25 % (0,25 kV). L'automate monte la prise quand\n      la tension reste 5 s sous le seuil bas, et la descend quand elle reste 5 s au-dessus du seuil haut.</div>\n  </div>\n</template>\n\n<script>\nexport default {\n  computed: {\n    s() { return (this.msg && this.msg.payload) ? this.msg.payload : {}; },\n    comm() { return this.s.comm !== false && this.s.tap !== undefined; },\n    tap() { const t = Number(this.s.tap); return (t >= 1 && t <= 17) ? t : 9; },\n    ecartTxt() { const d = (this.tap - 9) * 1.25; return (d > 0 ? '+' : '') + d.toFixed(2).replace('.', ',') + ' %'; },\n  }\n}\n</script>\n\n<style>\n.tp { font-size: 12px; color: #37474f; }\n.tp-ladder { display: flex; gap: 2px; }\n.tp-cell { flex: 1; text-align: center; padding: 6px 0; background: #eceff1; border-radius: 3px; font-size: 11px;\n           font-weight: 600; color: #78909c; border: 2px solid transparent; }\n.tp-cell.neu { border-color: #00796b; }\n.tp-cell.cur { background: #e65100; color: #fff; }\n.tp-scale { display: flex; justify-content: space-between; font-size: 10px; color: #78909c; margin: 3px 1px 8px; }\n.tp-big { font-size: 18px; } .tp-big b { color: #e65100; } .tp-big span { font-size: 13px; color: #607d8b; }\n.tp-note { font-size: 11px; color: #78909c; margin-top: 6px; line-height: 1.3; }\n</style>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 990,
+    "y": 150,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "rg_tpl_alarm",
+    "type": "ui-template",
+    "z": "rg_tab",
+    "group": "rg_g_alarm",
+    "page": "",
+    "ui": "",
+    "name": "Alarmes et état",
+    "order": 1,
+    "width": "3",
+    "height": "5",
+    "head": "",
+    "format": "<template>\n  <div class=\"al\">\n    <div v-for=\"v in voyants\" :key=\"v.label\" class=\"al-row\">\n      <span class=\"al-led\" :style=\"{ background: v.on ? v.color : '#cfd8dc' }\"></span>\n      <span :class=\"{ on: v.on }\">{{ v.label }}</span>\n      <span class=\"al-src\">{{ v.src }}</span>\n    </div>\n  </div>\n</template>\n\n<script>\nexport default {\n  computed: {\n    s() { return (this.msg && this.msg.payload) ? this.msg.payload : {}; },\n    comm() { return this.s.comm !== false && this.s.tap !== undefined; },\n    tap() { const t = Number(this.s.tap); return (t >= 1 && t <= 17) ? t : 9; },\n    ecartTxt() { const d = (this.tap - 9) * 1.25; return (d > 0 ? '+' : '') + d.toFixed(2).replace('.', ',') + ' %'; },\n    voyants() {\n      return [\n        { label: 'Communication perdue', on: !this.comm, color: '#d32f2f', src: 'IHM' },\n        { label: 'Tension trop basse', on: !!this.s.alarmLow, color: '#d32f2f', src: 'DI 0' },\n        { label: 'Tension trop haute', on: !!this.s.alarmHigh, color: '#d32f2f', src: 'DI 1' },\n        { label: 'Prise en butée', on: !!this.s.limit, color: '#ff9800', src: 'DI 2' },\n        { label: 'Consigne refusée (hors plage)', on: !!this.s.rejected, color: '#ff9800', src: 'DI 3' },\n        { label: 'Régleur arrêté', on: this.comm && !this.s.regulation, color: '#ff9800', src: 'CO 0' },\n        { label: 'Mode manuel', on: this.comm && !this.s.auto, color: '#1976d2', src: 'CO 1' }\n      ];\n    }\n  }\n}\n</script>\n\n<style>\n.al-row { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 2px 0; color: #90a4ae; }\n.al-row .on { color: #263238; font-weight: 700; }\n.al-led { width: 12px; height: 12px; border-radius: 50%; flex: none; }\n.al-src { margin-left: auto; font-size: 10px; color: #b0bec5; }\n</style>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 990,
+    "y": 200,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "rg_gauge",
+    "type": "ui-gauge",
+    "z": "rg_tab",
+    "name": "Jauge tension",
+    "group": "rg_g_gauge",
+    "order": 1,
+    "width": "3",
+    "height": "5",
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "",
+    "units": "kV",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "from": "18",
+        "color": "#d32f2f"
+      },
+      {
+        "from": "19.5",
+        "color": "#ff9800"
+      },
+      {
+        "from": "20.3",
+        "color": "#4caf50"
+      },
+      {
+        "from": "20.7",
+        "color": "#ff9800"
+      },
+      {
+        "from": "21.5",
+        "color": "#d32f2f"
+      }
+    ],
+    "min": 18,
+    "max": 22,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 990,
+    "y": 250,
+    "wires": []
+  },
+  {
+    "id": "rg_chart_u",
+    "type": "ui-chart",
+    "z": "rg_tab",
+    "group": "rg_g_cu",
+    "name": "Tension de sortie (bleu) et seuils (orange), kV, 5 dernières minutes",
+    "label": "Tension de sortie (bleu) et seuils (orange), kV, 5 dernières minutes",
+    "order": 1,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "timestamp",
+    "xAxisType": "time",
+    "xAxisFormat": "HH:mm:ss",
+    "xAxisFormatType": "custom",
+    "xmin": "",
+    "xmax": "",
+    "yAxisLabel": "",
+    "yAxisProperty": "payload",
+    "yAxisPropertyType": "msg",
+    "ymin": "18",
+    "ymax": "23",
+    "bins": 10,
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 0,
+    "showLegend": false,
+    "removeOlder": "5",
+    "removeOlderUnit": "60",
+    "removeOlderPoints": "",
+    "colors": [
+      "#1f77b4",
+      "#ff7f0e",
+      "#ff7f0e",
+      "#2ca02c",
+      "#98df8a",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": "6",
+    "height": "5",
+    "className": "",
+    "interpolation": "linear",
+    "x": 990,
+    "y": 300,
+    "wires": []
+  },
+  {
+    "id": "rg_chart_tap",
+    "type": "ui-chart",
+    "z": "rg_tab",
+    "group": "rg_g_ct",
+    "name": "Prise du régleur (1 à 17)",
+    "label": "Prise du régleur (1 à 17)",
+    "order": 1,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "timestamp",
+    "xAxisType": "time",
+    "xAxisFormat": "HH:mm:ss",
+    "xAxisFormatType": "custom",
+    "xmin": "",
+    "xmax": "",
+    "yAxisLabel": "",
+    "yAxisProperty": "payload",
+    "yAxisPropertyType": "msg",
+    "ymin": "1",
+    "ymax": "17",
+    "bins": 10,
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 0,
+    "showLegend": false,
+    "removeOlder": "5",
+    "removeOlderUnit": "60",
+    "removeOlderPoints": "",
+    "colors": [
+      "#e65100",
+      "#ff7f0e",
+      "#2ca02c",
+      "#98df8a",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5",
+      "#8c564b"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": "3",
+    "height": "5",
+    "className": "",
+    "interpolation": "step",
+    "x": 990,
+    "y": 350,
+    "wires": []
+  },
+  {
+    "id": "rg_sw_reg",
+    "type": "ui-switch",
+    "z": "rg_tab",
+    "name": "Régleur en marche",
+    "label": "Régleur en marche",
+    "group": "rg_g_cmd",
+    "order": 1,
+    "width": "3",
+    "height": "1",
+    "passthru": false,
+    "decouple": "true",
+    "topic": "Régleur en marche",
+    "topicType": "str",
+    "style": "",
+    "className": "",
+    "onvalue": "true",
+    "onvalueType": "bool",
+    "onicon": "",
+    "oncolor": "",
+    "offvalue": "false",
+    "offvalueType": "bool",
+    "officon": "",
+    "offcolor": "",
+    "x": 150,
+    "y": 470,
+    "wires": [
+      [
+        "rg_sw_reg_fn"
+      ]
+    ]
+  },
+  {
+    "id": "rg_sw_reg_fn",
+    "type": "function",
+    "z": "rg_tab",
+    "name": "Booléen",
+    "func": "// un coil attend un booléen\nmsg.payload = (msg.payload === true || msg.payload === 'true');\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 470,
+    "wires": [
+      [
+        "rg_wr_co0"
+      ]
+    ]
+  },
+  {
+    "id": "rg_wr_co0",
+    "type": "modbus-write",
+    "z": "rg_tab",
+    "name": "Écrire CO 0",
+    "showStatusActivities": false,
+    "showErrors": false,
+    "showWarnings": true,
+    "unitid": "1",
+    "dataType": "Coil",
+    "adr": "0",
+    "quantity": "1",
+    "server": "rg_modbus",
+    "emptyMsgOnFail": false,
+    "keepMsgProperties": false,
+    "delayOnStart": false,
+    "startDelayTime": "",
+    "x": 730,
+    "y": 470,
+    "wires": [
+      [],
+      []
+    ]
+  },
+  {
+    "id": "rg_sw_auto",
+    "type": "ui-switch",
+    "z": "rg_tab",
+    "name": "Mode automatique",
+    "label": "Mode automatique",
+    "group": "rg_g_cmd",
+    "order": 2,
+    "width": "3",
+    "height": "1",
+    "passthru": false,
+    "decouple": "true",
+    "topic": "Mode automatique",
+    "topicType": "str",
+    "style": "",
+    "className": "",
+    "onvalue": "true",
+    "onvalueType": "bool",
+    "onicon": "",
+    "oncolor": "",
+    "offvalue": "false",
+    "offvalueType": "bool",
+    "officon": "",
+    "offcolor": "",
+    "x": 150,
+    "y": 520,
+    "wires": [
+      [
+        "rg_sw_auto_fn"
+      ]
+    ]
+  },
+  {
+    "id": "rg_sw_auto_fn",
+    "type": "function",
+    "z": "rg_tab",
+    "name": "Booléen",
+    "func": "// un coil attend un booléen\nmsg.payload = (msg.payload === true || msg.payload === 'true');\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 520,
+    "wires": [
+      [
+        "rg_wr_co1"
+      ]
+    ]
+  },
+  {
+    "id": "rg_wr_co1",
+    "type": "modbus-write",
+    "z": "rg_tab",
+    "name": "Écrire CO 1",
+    "showStatusActivities": false,
+    "showErrors": false,
+    "showWarnings": true,
+    "unitid": "1",
+    "dataType": "Coil",
+    "adr": "1",
+    "quantity": "1",
+    "server": "rg_modbus",
+    "emptyMsgOnFail": false,
+    "keepMsgProperties": false,
+    "delayOnStart": false,
+    "startDelayTime": "",
+    "x": 730,
+    "y": 520,
+    "wires": [
+      [],
+      []
+    ]
+  },
+  {
+    "id": "rg_btn_up",
+    "type": "ui-button",
+    "z": "rg_tab",
+    "group": "rg_g_cmd",
+    "name": "Prise +",
+    "label": "Prise +",
+    "order": 3,
+    "width": "3",
+    "height": "1",
+    "emulateClick": false,
+    "tooltip": "Mode manuel : impulsion sur le coil",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "arrow-up",
+    "iconPosition": "left",
+    "payload": "true",
+    "payloadType": "bool",
+    "topic": "topic",
+    "topicType": "msg",
+    "buttonColor": "",
+    "textColor": "",
+    "iconColor": "",
+    "enableClick": true,
+    "enablePointerdown": false,
+    "pointerdownPayload": "",
+    "pointerdownPayloadType": "str",
+    "enablePointerup": false,
+    "pointerupPayload": "",
+    "pointerupPayloadType": "str",
+    "x": 150,
+    "y": 570,
+    "wires": [
+      [
+        "rg_wr_co2"
+      ]
+    ]
+  },
+  {
+    "id": "rg_wr_co2",
+    "type": "modbus-write",
+    "z": "rg_tab",
+    "name": "Écrire CO 2",
+    "showStatusActivities": false,
+    "showErrors": false,
+    "showWarnings": true,
+    "unitid": "1",
+    "dataType": "Coil",
+    "adr": "2",
+    "quantity": "1",
+    "server": "rg_modbus",
+    "emptyMsgOnFail": false,
+    "keepMsgProperties": false,
+    "delayOnStart": false,
+    "startDelayTime": "",
+    "x": 730,
+    "y": 570,
+    "wires": [
+      [],
+      []
+    ]
+  },
+  {
+    "id": "rg_btn_dn",
+    "type": "ui-button",
+    "z": "rg_tab",
+    "group": "rg_g_cmd",
+    "name": "Prise -",
+    "label": "Prise -",
+    "order": 4,
+    "width": "3",
+    "height": "1",
+    "emulateClick": false,
+    "tooltip": "Mode manuel : impulsion sur le coil",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "arrow-down",
+    "iconPosition": "left",
+    "payload": "true",
+    "payloadType": "bool",
+    "topic": "topic",
+    "topicType": "msg",
+    "buttonColor": "",
+    "textColor": "",
+    "iconColor": "",
+    "enableClick": true,
+    "enablePointerdown": false,
+    "pointerdownPayload": "",
+    "pointerdownPayloadType": "str",
+    "enablePointerup": false,
+    "pointerupPayload": "",
+    "pointerupPayloadType": "str",
+    "x": 150,
+    "y": 620,
+    "wires": [
+      [
+        "rg_wr_co3"
+      ]
+    ]
+  },
+  {
+    "id": "rg_wr_co3",
+    "type": "modbus-write",
+    "z": "rg_tab",
+    "name": "Écrire CO 3",
+    "showStatusActivities": false,
+    "showErrors": false,
+    "showWarnings": true,
+    "unitid": "1",
+    "dataType": "Coil",
+    "adr": "3",
+    "quantity": "1",
+    "server": "rg_modbus",
+    "emptyMsgOnFail": false,
+    "keepMsgProperties": false,
+    "delayOnStart": false,
+    "startDelayTime": "",
+    "x": 730,
+    "y": 620,
+    "wires": [
+      [],
+      []
+    ]
+  },
+  {
+    "id": "rg_num_set",
+    "type": "ui-number-input",
+    "z": "rg_tab",
+    "group": "rg_g_reg",
+    "name": "Consigne de tension (kV)",
+    "label": "Consigne de tension (kV)",
+    "order": 1,
+    "width": "3",
+    "height": "1",
+    "topic": "topic",
+    "topicType": "msg",
+    "min": 19,
+    "max": 22,
+    "step": 0.05,
+    "tooltip": "19 à 22 kV : l'automate refuse le reste",
+    "delay": 300,
+    "passthru": false,
+    "sendOnDelay": false,
+    "sendOnBlur": true,
+    "sendOnEnter": true,
+    "className": "",
+    "clearable": false,
+    "icon": "",
+    "iconPosition": "left",
+    "iconInnerPosition": "inside",
+    "spinner": "default",
+    "x": 150,
+    "y": 670,
+    "wires": [
+      [
+        "rg_num_set_fn"
+      ]
+    ]
+  },
+  {
+    "id": "rg_num_set_fn",
+    "type": "function",
+    "z": "rg_tab",
+    "name": "Vers valeur brute",
+    "func": "// conversion en valeur brute du registre (x 1000)\nconst v = Math.round(Number(msg.payload) * 1000);\nif (!Number.isFinite(v)) { return null; }\nmsg.payload = v;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 670,
+    "wires": [
+      [
+        "rg_wr_hr0"
+      ]
+    ]
+  },
+  {
+    "id": "rg_wr_hr0",
+    "type": "modbus-write",
+    "z": "rg_tab",
+    "name": "Écrire HR 0",
+    "showStatusActivities": false,
+    "showErrors": false,
+    "showWarnings": true,
+    "unitid": "1",
+    "dataType": "HoldingRegister",
+    "adr": "0",
+    "quantity": "1",
+    "server": "rg_modbus",
+    "emptyMsgOnFail": false,
+    "keepMsgProperties": false,
+    "delayOnStart": false,
+    "startDelayTime": "",
+    "x": 730,
+    "y": 670,
+    "wires": [
+      [],
+      []
+    ]
+  },
+  {
+    "id": "rg_num_band",
+    "type": "ui-number-input",
+    "z": "rg_tab",
+    "group": "rg_g_reg",
+    "name": "Bande morte (± %)",
+    "label": "Bande morte (± %)",
+    "order": 2,
+    "width": "3",
+    "height": "1",
+    "topic": "topic",
+    "topicType": "msg",
+    "min": 0.7,
+    "max": 5,
+    "step": 0.1,
+    "tooltip": "0,7 à 5 % : l'automate refuse le reste",
+    "delay": 300,
+    "passthru": false,
+    "sendOnDelay": false,
+    "sendOnBlur": true,
+    "sendOnEnter": true,
+    "className": "",
+    "clearable": false,
+    "icon": "",
+    "iconPosition": "left",
+    "iconInnerPosition": "inside",
+    "spinner": "default",
+    "x": 150,
+    "y": 720,
+    "wires": [
+      [
+        "rg_num_band_fn"
+      ]
+    ]
+  },
+  {
+    "id": "rg_num_band_fn",
+    "type": "function",
+    "z": "rg_tab",
+    "name": "Vers valeur brute",
+    "func": "// conversion en valeur brute du registre (x 100)\nconst v = Math.round(Number(msg.payload) * 100);\nif (!Number.isFinite(v)) { return null; }\nmsg.payload = v;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 720,
+    "wires": [
+      [
+        "rg_wr_hr1"
+      ]
+    ]
+  },
+  {
+    "id": "rg_wr_hr1",
+    "type": "modbus-write",
+    "z": "rg_tab",
+    "name": "Écrire HR 1",
+    "showStatusActivities": false,
+    "showErrors": false,
+    "showWarnings": true,
+    "unitid": "1",
+    "dataType": "HoldingRegister",
+    "adr": "1",
+    "quantity": "1",
+    "server": "rg_modbus",
+    "emptyMsgOnFail": false,
+    "keepMsgProperties": false,
+    "delayOnStart": false,
+    "startDelayTime": "",
+    "x": 730,
+    "y": 720,
+    "wires": [
+      [],
+      []
+    ]
+  }
+]
