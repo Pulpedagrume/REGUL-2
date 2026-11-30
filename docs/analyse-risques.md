@@ -194,7 +194,7 @@ Résultat au 30/11/2026 : **20 tests réussis** (12 sur l'automate, 8 sur les at
 
 | Contre-mesure | Ce qu'elle bloque | Statut |
 |---|---|---|
-| Bornage des consignes dans l'automate | Les valeurs absurdes (scénario 6) | **Implémentée** (`Regulateur.set_settings`, alarme DI 3) |
+| Bornage des consignes dans l'automate | Les valeurs absurdes (scénario 6) | **Implémentée** (`consigne_valide` dans `plc/server.py`, alarme DI 3) |
 | Mesures en IR et alarmes en DI | La falsification des mesures dans l'automate | **Implémentée** (choix de la carte mémoire) |
 | Garde-fous du script d'audit | Une attaque par erreur hors du laboratoire | **Implémentée** (liste blanche, confirmation, journal) |
 | Segmentation du réseau en zones et conduits (IEC 62443) | L'accès d'un poste quelconque à l'automate | Proposée |
