@@ -1,16 +1,33 @@
-Type,Adresse,Description
-Coils (bit lecture/écriture),CO 0,Régulation (0 éteinte ; 1 allumée)
-Coils (bit lecture/écriture),CO 1,Mode Auto (0 manuel ; 1 automatique)
-Coils (bit lecture/écriture),CO 2,Prise + impulsion monte une prise en mode manuel
-Coils (bit lecture/écriture),CO 3,Prise - impulsion descend une prise en mode manuel
-Discrete inputs (bit lecture seule),DI 0,Seuil bas tension (0 = OK ; 1 = alarme)
-Discrete inputs (bit lecture seule),DI 1,Seuil haut tension (0 = OK ; 1 = alarme)
-Discrete inputs (bit lecture seule),DI 2,Butée Prise maximale atteinte 1 - 17 (0 = OK ; 1 = alarme)
-Holding registers (mot lecture/écriture),HR 0,"seuil haut réglable (en volts, valeur entière)"
-Holding registers (mot lecture/écriture),HR 1,"seuil bas réglable (en volts, valeur entière)"
-Holding registers (mot lecture/écriture),HR 2,"tension mesurée (en volts, valeur entière)"
-Holding registers (mot lecture/écriture),HR 3,réglage du jour de l'année (1 à 365)
-Input registers (mot lecture seule),IR 0,Prise en cours (1 à 17)
-Input registers (mot lecture seule),IR 1,"tension de sortie du poste (en volts, valeur entière)"
-Input registers (mot lecture seule),IR 2,heure actuelle (0 à 23)
-Input registers (mot lecture seule),IR 3,"courant de charge (en ampères, valeur entière)"
+Type,Adresse,Nom,Écrit par,Description,Valeurs / unité
+"Coil (bit, lecture/écriture)",CO 0,CO_REGULATION,IHM,Régulation,0 = éteinte ; 1 = allumée
+"Coil (bit, lecture/écriture)",CO 1,CO_AUTO_MODE,IHM (et automate),Mode de fonctionnement,0 = manuel ; 1 = automatique (repasse à 0 sur défaut régleur)
+"Coil (bit, lecture/écriture)",CO 2,CO_TAP_UP,IHM,Bouton prise + (mode manuel),Impulsion : 1 = monter d'une prise (remis à 0 par l'automate)
+"Coil (bit, lecture/écriture)",CO 3,CO_TAP_DOWN,IHM,Bouton prise - (mode manuel),Impulsion : 1 = descendre d'une prise (remis à 0 par l'automate)
+"Coil (bit, lecture/écriture)",CO 4,CO_ACK,IHM,Acquittement du défaut régleur,Impulsion : 1 = acquitter (remis à 0 par l'automate)
+"Coil (bit, lecture/écriture)",CO 5,CO_ORDER_UP,Automate,Ordre de montée d'une prise,0 = aucun ordre ; 1 = ordre actif
+"Coil (bit, lecture/écriture)",CO 6,CO_ORDER_DOWN,Automate,Ordre de descente d'une prise,0 = aucun ordre ; 1 = ordre actif
+"Coil (bit, lecture/écriture)",CO 7,CO_MOVING,Simulation,Régleur en manoeuvre,0 = au repos ; 1 = en manoeuvre
+"Coil (bit, lecture/écriture)",CO 8,CO_ALARM_LOW,Automate,Alarme seuil bas de tension,0 = OK ; 1 = tension sous le seuil bas
+"Coil (bit, lecture/écriture)",CO 9,CO_ALARM_HIGH,Automate,Alarme seuil haut de tension,0 = OK ; 1 = tension au-dessus du seuil haut
+"Coil (bit, lecture/écriture)",CO 10,CO_LIMIT,Automate,Butée de prise,0 = OK ; 1 = prise 1 ou 17 atteinte
+"Coil (bit, lecture/écriture)",CO 11,CO_FAULT,Automate,Défaut régleur,0 = OK ; 1 = manoeuvre supérieure à 10 s
+"Coil (bit, lecture/écriture)",CO 12,CO_BLOCKED,Automate,Régulation bloquée,0 = OK ; 1 = tension inférieure à 16 kV
+"Coil (bit, lecture/écriture)",CO 13,CO_LIVE,IHM,Mode de la simulation,0 = curseurs de l'IHM ; 1 = vie réelle
+"Holding register (mot 16 bits, lecture/écriture)",HR 0,HR_THRESHOLD_HIGH,Automate,Seuil haut de tension (calculé),V (entier) = consigne + bande morte
+"Holding register (mot 16 bits, lecture/écriture)",HR 1,HR_THRESHOLD_LOW,Automate,Seuil bas de tension (calculé),V (entier) = consigne - bande morte
+"Holding register (mot 16 bits, lecture/écriture)",HR 2,HR_VOLTAGE,Simulation,Tension mesurée,V (entier)
+"Holding register (mot 16 bits, lecture/écriture)",HR 3,HR_TAP,Simulation,Prise en cours,1 à 17
+"Holding register (mot 16 bits, lecture/écriture)",HR 4,HR_CURRENT,Simulation (IHM en mode curseurs),Courant de charge,A (entier) ; curseur de 0 à 1200
+"Holding register (mot 16 bits, lecture/écriture)",HR 5,HR_MINUTES,Simulation,Heure simulée,Minutes depuis minuit (0 à 1439)
+"Holding register (mot 16 bits, lecture/écriture)",HR 6,HR_DAY,Simulation (modifiable par l'IHM),Jour de l'année,1 à 365
+"Holding register (mot 16 bits, lecture/écriture)",HR 7,HR_STEP,Automate,Étape de l'automate,0 = attente ; 1 = temporisation ; 2 = ordre ; 3 = manoeuvre ; 4 = défaut
+"Holding register (mot 16 bits, lecture/écriture)",HR 8,HR_TIME_LEFT,Automate,Temps restant avant l'ordre,s ; 0 hors temporisation
+"Holding register (mot 16 bits, lecture/écriture)",HR 9,HR_COUNT,Automate,Nombre de manoeuvres effectuées,Entier
+"Holding register (mot 16 bits, lecture/écriture)",HR 10,HR_ALIVE,Automate,Mot de vie,"+1 à chaque cycle (0 à 65535, puis retour à 0)"
+"Holding register (mot 16 bits, lecture/écriture)",HR 11,HR_SETPOINT,IHM,Consigne de tension,V (entier) ; plage 19000 à 22000 ; défaut 20500
+"Holding register (mot 16 bits, lecture/écriture)",HR 12,HR_DEADBAND,IHM,Bande morte (+/- autour de la consigne),% x 100 ; plage 70 à 500 ; défaut 100 (1 %)
+"Holding register (mot 16 bits, lecture/écriture)",HR 13,HR_DELAY_1,IHM,Attente avant la 1re manoeuvre (T1),s ; plage 1 à 120 ; défaut 10
+"Holding register (mot 16 bits, lecture/écriture)",HR 14,HR_DELAY_2,IHM,Attente avant les manoeuvres suivantes (T2),s ; plage 1 à 120 ; défaut 5
+"Holding register (mot 16 bits, lecture/écriture)",HR 15,HR_TARGET_TAP,Simulation,Prise visée pendant une manoeuvre,1 à 17 ; 0 au repos
+"Holding register (mot 16 bits, lecture/écriture)",HR 16,HR_HTB,Simulation (IHM en mode curseurs),Tension du réseau HTB,kV x 10 (630 = 63 kV) ; curseur de 55 à 70 kV
+"Holding register (mot 16 bits, lecture/écriture)",HR 17,HR_TEMPERATURE,Simulation,Température extérieure,°C x 10 ; entier signé (complément à 2)
