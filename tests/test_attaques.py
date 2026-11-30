@@ -17,16 +17,17 @@ from plc import server
 PORT = 5021
 
 
+def lancer_automate():
+    asyncio.run(server.main("127.0.0.1", PORT))
+
+
 @pytest.fixture(scope="module")
 def intrus():
-    """Lance l'automate une fois pour tous les tests, et renvoie un client « intrus »."""
-    threading.Thread(target=lambda: asyncio.run(server.main("127.0.0.1", PORT)), daemon=True).start()
+    """Lance l'automate en arrière-plan, puis donne un client Modbus qui joue l'intrus."""
+    threading.Thread(target=lancer_automate, daemon=True).start()
+    time.sleep(1)  # le temps que l'automate démarre
     client = ModbusTcpClient("127.0.0.1", port=PORT)
-    for _ in range(50):  # on attend que l'automate soit prêt
-        if client.connect():
-            break
-        time.sleep(0.1)
-    time.sleep(0.5)
+    client.connect()
     yield client
     client.close()
 
