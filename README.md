@@ -166,3 +166,28 @@ Déjà en place dans le projet :
 À mettre en place sur un vrai réseau : segmentation en zones (IEC 62443), pare-feu qui filtre les
 écritures Modbus, liste blanche des clients autorisés, Modbus/TCP Security (TLS, port 802) et détection
 des commandes que l'IHM n'a pas envoyées.
+
+## Problèmes encore ouverts
+
+Le bornage des consignes ne bloque que les valeurs absurdes. Les attaques suivantes fonctionnent
+toujours sur l'automate actuel : rien dans le projet ne les empêche.
+
+| Ce que l'intrus fait | Commande | Effet | Pourquoi rien ne l'arrête |
+|---|---|---|---|
+| Passe en manuel puis force les prises | `write coil 1 0` puis `write coil 3 1` | La tension perd 1,2 kV en 2 s (testé) | Les coils sont écrivables par tout le monde et l'automate obéit sans vérifier qui commande |
+| Arrête le régleur | `write coil 0 0` | Plus de régulation ; aucune alarme tant que la charge ne bouge pas | L'arrêt est une commande normale ; seul le texte « Régleur : ARRÊTÉ » change sur l'IHM |
+| Impose une consigne plausible | `write register 0 22000` ou `19000` | Le quartier est alimenté à 21,6 kV (testé) ou vers 19 kV | La valeur est dans la plage autorisée ; l'IHM l'affiche comme un réglage d'opérateur |
+| Élargit la bande morte au maximum | `write register 1 500` | La tension peut dériver de 19 475 à 21 525 V sans réaction | 5 % est une valeur autorisée |
+| Lit tout le procédé | `read --watch` | Tension, charge, prise et consignes connues en continu | Modbus n'a pas d'authentification |
+| Réécrit en boucle une commande | `write coil 1 0` répété | L'opérateur repasse en AUTO, l'intrus annule aussitôt (non testé) | L'automate prend la dernière écriture reçue, d'où qu'elle vienne |
+| Fausse l'écran de l'opérateur | homme du milieu entre l'IHM et l'automate | L'IHM affiche une fausse tension (non testé) | Modbus circule en clair, sans signature |
+
+Deux défauts de robustesse ont aussi été relevés pendant les essais :
+
+- deux ordres « Prise » envoyés dans le même cycle de 200 ms ne font qu'un seul cran ;
+- les coils et les entrées discrètes répondent sur les adresses 0 à 15, alors que seules 0 à 3 servent.
+
+Pistes pour les corriger : n'accepter les écritures que depuis l'adresse de l'IHM, filtrer les codes
+fonction d'écriture au pare-feu, réduire la plage des consignes, demander une confirmation (ou deux
+opérateurs) pour passer en manuel, et faire lever une alarme par l'IHM quand une commande change alors
+qu'elle n'a rien envoyé.
