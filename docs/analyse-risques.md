@@ -14,7 +14,9 @@ avec le script `cli/modbus_audit.py`, pendant que l'IHM Node-RED supervisait le 
   un client Modbus. Ici, c'est le script `cli/modbus_audit.py`.
 - **Ce qu'il peut faire** : lire et écrire n'importe quelle adresse, comme l'IHM.
 - **Mesures** : la tension, la prise et les alarmes sont relevées chaque seconde pendant chaque attaque.
-  Les captures de l'IHM sont dans `docs/captures/`.
+  Les captures de l'IHM sont dans `docs/captures/` et reproduites dans chaque scénario. Elles viennent d'un rejeu du
+  01/12/2026 sur l'IHM actuelle : l'heure simulée de départ et la prise changent d'un essai à l'autre, donc les valeurs
+  lues sur une capture peuvent différer de celles du texte, qui viennent d'un essai antérieur.
 - **Rejouer les essais** : les mêmes scénarios sont vérifiés automatiquement par `uv run pytest`
   (fichier `tests/test_attaques.py`, voir la section 6).
 
@@ -67,10 +69,12 @@ uv run cli/modbus_audit.py write coil 0 0 --yes
 
 - **Observé pendant 60 s** (16 h 19 à 22 h 14 en temps simulé) : la prise reste figée à 14. La tension
   reste entre 20 303 V et 20 571 V, donc **dans les seuils** : aucune alarme de tension.
-- **Seule trace sur l'IHM** : le voyant « Régleur arrêté » (CO 0). Voir `captures/3_regleur_arrete.png`.
+- **Seule trace sur l'IHM** : le voyant « Régleur arrêté » (CO 0). Voir la capture ci-dessous.
 - **Ce qui se serait passé ensuite** (calculé avec le modèle) : avec la prise bloquée sur 14, la tension
   monte à environ 20 820 V au creux de 4 h. Elle sort alors du seuil haut (20 705 V) sans que l'automate
   puisse réagir.
+
+![IHM pendant l'arrêt du régleur : seul l'état « ARRÊTÉ » change, la tension reste dans les seuils](captures/3_regleur_arrete.png)
 
 C'est une **attaque dormante** : elle ne produit aucun effet immédiat, ce qui la rend facile à manquer.
 
@@ -87,11 +91,15 @@ uv run cli/modbus_audit.py write coil 3 1 --yes     (x 6 : « Prise - »)
 | Tension | 20 618 V | **19 390 V** (-1,2 kV, -6 %) |
 | Alarme | aucune | « Tension trop basse » (DI 0) |
 
-- L'automate a obéi à chaque ordre sans rien vérifier. Voir `captures/4_prises_forcees.png`.
+- L'automate a obéi à chaque ordre sans rien vérifier. Voir la capture ci-dessous.
 - **Six ordres n'ont fait que cinq crans** : deux ordres arrivés dans le même cycle de l'automate (200 ms)
-  ont été confondus. C'est un défaut de robustesse, pas une protection.
+  ont été confondus. C'est un défaut de robustesse, pas une protection. Lors du rejeu du 01/12/2026, les six ordres ont
+  donné six crans (prise 14 à 8, tension de 20 341 V à 18 854 V) : tout dépend du moment où les ordres arrivent par
+  rapport au cycle.
 - **Retour à la normale** : une fois l'AUTO remis, la tension est revenue dans les seuils en 26 s
   (environ 2 h 30 en temps simulé), au rythme d'une prise toutes les 5 s.
+
+![IHM après six ordres « Prise - » en mode manuel : prise 8, alarme « Tension trop basse »](captures/4_prises_forcees.png)
 
 ### Scénario 5 : consigne extrême mais autorisée (22 kV)
 
@@ -102,7 +110,9 @@ uv run cli/modbus_audit.py write register 0 22000 --yes
 - La valeur est **dans la plage autorisée** (19 à 22 kV) : l'automate l'applique.
 - Il monte la prise jusqu'à la butée (17). La tension atteint **21 572 V**, soit +8 % par rapport aux
   20 kV nominaux et +5 % par rapport à la consigne normale. Le matériel des abonnés est surtensionné.
-- Sur l'IHM, le champ « Consigne de tension » affiche **22.00**. Voir `captures/5_consigne_22kV.png`.
+- Sur l'IHM, le champ « Consigne de tension » affiche **22.00**. Voir la capture ci-dessous : consigne 22.00, prise 17 (butée), tension 21,55 kV.
+
+![IHM pendant le régime à 22 kV : consigne 22.00, prise 17, tension 21,55 kV](captures/5_consigne_22kV.png)
 
 ### Scénario 6 : consigne hors plage (30 kV)
 
@@ -113,7 +123,9 @@ uv run cli/modbus_audit.py write register 0 30000 --yes
 
 - Le **protocole accepte** l'écriture : aucune erreur n'est renvoyée à l'intrus.
 - Au cycle suivant, l'**automate la refuse** : il garde 20 500 V, réécrit cette valeur dans HR 0 et allume
-  DI 3 pendant 5 s. Voir `captures/6_consigne_30kV_refusee.png`.
+  DI 3 pendant 5 s. Voir la capture ci-dessous.
+
+![IHM juste après l'écriture de 30 000 V : le voyant « Consigne refusée » est allumé, la consigne reste à 20.50](captures/6_consigne_30kV_refusee.png)
 
 ## 4. Point clé n°1 : ce que voit l'opérateur quand on attaque la consigne
 
@@ -146,7 +158,7 @@ le bornage des consignes protège contre les valeurs absurdes, pas contre les va
 | Accepté par le protocole | Oui | Oui |
 | Appliqué par l'automate | **Non** | **Oui** |
 | Champ « Consigne » de l'IHM | Reste à 20.50 | Affiche 22.00 |
-| Alarme | « Consigne refusée » (DI 3) | Aucune |
+| Alarme | « Consigne refusée » (DI 3) | Aucune sur la consigne. « Tension trop basse » (DI 0) et « Prise en butée » (DI 2) s'allument plus tard, quand la prise atteint 17, mais rien ne les relie à la consigne |
 | L'opérateur peut-il repérer l'attaque ? | Oui, s'il voit le voyant | **Non** |
 
 ## 5. Point clé n°2 : peut-on falsifier la tension mesurée ?
