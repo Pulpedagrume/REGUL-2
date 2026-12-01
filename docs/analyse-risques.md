@@ -1,5 +1,7 @@
 # Analyse de risques : attaques Modbus TCP sur le poste HTB/HTA
 
+[← Retour au README](../README.md) · [Carte mémoire](cartographie-memoire.md) · [Rapport d'audit](rapport-audit.md)
+
 Compte rendu des essais d'attaque menés le 30/11/2026 sur l'automate simulé (`plc/server.py`),
 avec le script `cli/modbus_audit.py`, pendant que l'IHM Node-RED supervisait le poste.
 
@@ -217,7 +219,90 @@ Pour montrer qu'une trame d'écriture circule en clair :
 4. Repérer la trame *Write Single Register* (code fonction 6) : l'adresse 0 et la valeur 22000 (0x55F0)
    sont lisibles en clair. Enregistrer la capture d'écran dans `docs/captures/`.
 
-## 9. Conclusion
+## 9. Les failles de Modbus TCP en détail
+
+### 9.1 Pourquoi ces failles existent
+
+Modbus a été créé en 1979 pour relier un automate à quelques équipements sur une liaison série, dans un atelier
+fermé. On supposait que tout appareil branché était légitime, donc le protocole ne prévoit ni identité, ni droits,
+ni secret. Modbus TCP (port 502) place les mêmes messages dans une connexion TCP : les réseaux ont changé, pas le
+protocole. Ce ne sont pas des bogues de pymodbus ou de notre automate, mais des **absences de conception**, communes
+à tous les équipements Modbus.
+
+### 9.2 Une trame vue de près
+
+Les octets ci-dessous ont été relevés sur un automate de test avec un client Python écrit à la main, sans bibliothèque
+Modbus. Ce n'est pas une capture Wireshark (section 8), mais le contenu est celui qui circule sur le réseau.
+
+Écriture de la consigne 22 000 V (`write register 0 22000`), code fonction 06 :
+
+```
+00 04  00 00  00 06  01  06  00 00  55 F0
+```
+
+| Octets | Champ | Rôle |
+|---|---|---|
+| `00 04` | Identifiant de transaction | Numéro libre choisi par le client, pour associer réponse et requête. Rien de secret. |
+| `00 00` | Identifiant de protocole | Toujours 0 pour Modbus. |
+| `00 06` | Longueur | Nombre d'octets qui suivent (6). |
+| `01` | Unit id | Adresse de l'équipement, **pas un mot de passe**. |
+| `06` | Code fonction | Écrire un registre (*Write Single Register*). |
+| `00 00` | Adresse | HR 0 : la consigne. |
+| `55 F0` | Valeur | 0x55F0 = 22 000. |
+
+L'automate répond en renvoyant la même trame : l'écriture est acceptée. Rien dans ces 12 octets ne prouve qui les
+a envoyés. Pour comparaison, une lecture des mesures (code 04) obtient `01 04 08 4B EC 00 09 02 34 01 73`, c'est-à-dire
+19 436 V, prise 9, 564 A, 371 minutes (06 h 11) : tout se lit directement. Une adresse inexistante donne la réponse
+`01 84 02` (code fonction + 0x80, exception 2 *Illegal data address*), ce qui permet de retrouver les adresses
+valides en sondant.
+
+### 9.3 Les failles, une par une
+
+| Faille | Cause | Conséquence | Observée dans le projet | Parade |
+|---|---|---|---|---|
+| Pas d'authentification | Aucun champ d'identité dans la trame | N'importe quel client est pris pour l'IHM | Scénarios 3 à 5 | Liste blanche d'adresses, segmentation, Modbus/TCP Security |
+| Pas d'autorisation | Tous les codes fonction sont ouverts à tous | Un poste qui devait seulement lire peut écrire | L'intrus écrit CO 0 à 3 et HR 0 et 1 | Pare-feu qui bloque les codes 05, 06, 15, 16 sauf depuis l'IHM |
+| Pas de chiffrement | Trames en clair | Espionnage de la mesure, de la consigne et des ordres | Scénario 2 (`read`) | Modbus/TCP Security (TLS), VPN, réseau isolé |
+| Pas d'intégrité | Rien ne signe la réponse | Un équipement placé entre l'IHM et l'automate peut falsifier ce que voit l'opérateur | Non testé | TLS, détection d'usurpation sur le réseau |
+| Pas de traçabilité | L'automate ne sait pas qui a écrit | Une consigne plausible passe pour un réglage normal | Scénario 5 | Journal des trames sur le réseau, détection d'une commande que l'IHM n'a pas envoyée |
+| Carte découvrable | Les exceptions trahissent les adresses valides | Reconnaissance sans documentation | Scénario 1 | Segmentation, détection du sondage (nombreuses exceptions) |
+| Pas de contrôle de cohérence | Le protocole transporte des valeurs, pas leur sens | Une valeur *valide* est acceptée même si elle est *illégitime* | Scénario 5 contre scénario 6 | Bornage plus étroit, validation à deux opérateurs, verrou « local / distant » |
+
+Deux nuances propres à notre automate :
+
+- **L'automate regarde sa mémoire, pas les messages.** À chaque cycle de 200 ms, il lit l'état des coils et des
+  registres. Deux écritures reçues dans le même cycle se réduisent à la dernière : lors d'un essai, 22 000 V suivi de
+  30 000 V en quelques millisecondes n'a donné que le refus de 30 000 V (la valeur 22 000 n'a jamais été vue). C'est aussi
+  la raison des « six ordres, cinq crans » du scénario 4. Pour auditer les commandes, il faut donc observer le **réseau**,
+  pas la mémoire de l'automate.
+- **La mesure est protégée côté automate.** Le protocole n'a pas de fonction pour écrire dans les registres d'entrée (IR)
+  ni dans les entrées discrètes (DI). Mais cette protection s'arrête à l'automate : elle ne couvre pas le trajet
+  jusqu'à l'écran (point clé n°2).
+
+### 9.4 Défense en profondeur
+
+Aucune parade ne suffit seule, et aucune n'est à la hauteur de ce que le protocole ne fait pas. On les empile :
+
+| Niveau | Exemple | Ce qu'il arrête |
+|---|---|---|
+| Réseau | Zones et conduits (IEC 62443), pare-feu, liste blanche | L'accès d'un poste quelconque |
+| Protocole | Filtrage des codes fonction d'écriture, Modbus/TCP Security (TLS, port 802, certificats) | Écritures non autorisées, espionnage, usurpation |
+| Automate | Bornage des consignes, alarmes, clé « local / distant » matérielle | Valeurs absurdes, commandes à distance non voulues |
+| IHM | Alerte quand une commande change sans que l'IHM l'ait envoyée | Attaques discrètes (arrêt, consigne plausible) |
+| Exploitation | Double validation, journal, procédure de reprise en manuel | Erreurs et abus de droits |
+
+D'après la spécification Modbus/TCP Security, la sécurité s'ajoute par TLS avec authentification mutuelle des
+certificats et des rôles portés par le certificat ; le prix est la gestion des certificats sur des équipements qui
+n'étaient pas prévus pour cela. C'est pourquoi la segmentation reste la première parade en pratique.
+
+### 9.5 Limites de ce que nous avons montré
+
+- Un seul poste, sans pare-feu ni équipement réseau ; une seule session par scénario, sans répétition des mesures.
+- Temps accéléré (1 s réelle = 6 min simulées) : les durées mesurées ne se transposent pas telles quelles.
+- Aucun test d'interception du trafic ni de saturation de l'automate.
+- Un automate simulé par pymodbus se comporte comme le projet l'écrit, pas comme le micrologiciel d'un fabricant.
+
+## 10. Conclusion
 
 Modbus TCP exécute toute requête bien formée : l'automate ne sait pas qui lui parle. Un intrus peut lire
 tout le procédé, arrêter la régulation sans déclencher d'alarme, forcer la tension à la baisse et, surtout,

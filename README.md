@@ -43,25 +43,86 @@ piloté par un automate Modbus TCP et supervisé par une IHM Node-RED. Il sert e
 qu'un protocole industriel sans authentification comme Modbus accepte les ordres de n'importe quel
 poste du réseau.
 
+## Description prospective du projet
+
+Ce que le projet devait être, écrit avant les essais. Les résultats sont dans la section « Scénarios d'attaque ».
+
+### Objectif
+
+Représenter un système industriel simple et crédible, puis montrer sa fragilité face aux attaques sur Modbus TCP :
+envoyer de fausses informations par la console, analyser leurs conséquences et chercher des solutions.
+
+### Attentes sur le système simulé
+
+- **Un procédé lisible** : la tension est la grandeur réglée, la charge du quartier est la perturbation, la prise du
+  transformateur est l'actionneur. La boucle est fermée : quand la charge monte, la tension baisse, et il faut monter la prise.
+- **Un automate proche d'un vrai** : cycle de scan, mémoire Modbus à quatre blocs (CO, DI, HR, IR) et au moins une
+  sécurité interne.
+- **Le modèle le plus simple qui garde l'essentiel** : pas de saison ni d'aléas, seulement l'heure et la prise.
+- **Un seul canal entre les briques** : tout passe par Modbus TCP.
+
+### Attentes sur l'IHM
+
+Voir d'un coup d'œil la tension, la charge, la prise et les alarmes ; commander la marche, le mode, les prises, la
+consigne et la bande morte ; voir qu'on a perdu la communication avec l'automate.
+
+### Attentes sur la partie cybersécurité
+
+Un script en ligne de commande se comporte comme un poste inconnu du réseau : sans mot de passe, et uniquement contre
+l'automate simulé du poste local. Quatre hypothèses sont posées avant les essais :
+
+| | Hypothèse | Vérifiée par |
+|---|---|---|
+| H1 | L'automate exécute toute écriture bien formée, sans distinguer l'IHM d'un intrus | Scénarios 3, 4 et 5 |
+| H2 | Le bornage des consignes arrête une valeur absurde, mais pas une valeur plausible | Scénarios 5 et 6 |
+| H3 | La mesure de tension ne peut pas être écrite par le réseau (registre d'entrée), mais pourrait être trompée à l'écran | Test `test_mesures_non_falsifiables` (la partie « écran » n'est pas testée) |
+| H4 | L'attaque la plus discrète, l'arrêt du régleur, ne déclenche aucune alarme immédiate | Scénario 3 |
+
+Livrables attendus : des scénarios mesurés, des tests automatiques qui les rejouent, et des contre-mesures.
+
+### Hors périmètre
+
+Le réalisme d'un vrai poste source (protections, automatismes de réseau), le matériel réel et les outils d'attaque
+généraux : le script ne vise que l'automate simulé.
+
+### Contraintes
+
+Python 3.13 géré par uv, pymodbus 3.15, Node-RED 5 avec Dashboard 2.0, un code lisible, et les livrables du guide du
+projet.
+
 ## Architecture
 
 ```mermaid
 flowchart LR
     IHM["IHM Node-RED<br/>http://127.0.0.1:1880/dashboard/regulation"] -- "Modbus TCP : lecture / écriture" --> PLC["Automate simulé<br/>plc/server.py<br/>port 502, unit id 1"]
-    CLI["Script CLI d'audit<br/>cli/modbus_audit.py (à venir)"] -. "requêtes sans authentification" .-> PLC
+    CLI["Script CLI d'audit<br/>cli/modbus_audit.py"] -. "requêtes sans authentification" .-> PLC
 ```
 
 L'IHM et le script parlent le même protocole : l'automate ne peut pas distinguer un opérateur légitime d'un intrus.
 
-## Structure du projet
+## Structure du projet et documents
+
+Le README est le point d'entrée : tous les autres documents sont listés ici, chacun avec un rôle unique.
+
+| Document | Rôle | À ouvrir pour |
+|---|---|---|
+| [docs/cartographie-memoire.md](docs/cartographie-memoire.md) | Carte mémoire de l'automate (adresse, symbole, type, unité, accès) | Écrire un client ou modifier l'IHM |
+| [table-adresses.csv](table-adresses.csv) | La même carte en tableau, pour un tableur | Joindre la carte à un document |
+| [docs/analyse-risques.md](docs/analyse-risques.md) | Essais d'attaque, failles de Modbus en détail, contre-mesures | Évaluer les risques |
+| [docs/rapport-audit.md](docs/rapport-audit.md) | Rapport produit par la commande `report` à partir du journal | Voir un exemple de sortie du script |
+| [docs/captures/](docs/captures/) | Captures de l'IHM pendant les essais | Voir l'effet des attaques |
+| [documentation.pdf](documentation.pdf) | Documentation technique : architecture, code, import du flux | Comprendre le fonctionnement interne |
+
+Le code et la configuration :
 
 ```
 plc/server.py                  automate simulé : serveur Modbus + cycle de scan + modèle du poste
+cli/modbus_audit.py            script d'audit : identify, read, write, report
 nodered/flows.json             IHM Node-RED (Dashboard 2.0) à importer
-docs/cartographie-memoire.md   carte mémoire de l'automate (CO, DI, HR, IR)
-table-adresses.csv             la même carte, en tableau
-tests/test_plc.py              tests de la logique de l'automate (pytest)
+tests/test_plc.py              tests de la logique de l'automate
+tests/test_attaques.py         tests qui rejouent les scénarios d'attaque
 pyproject.toml / uv.lock       Python 3.13, pymodbus 3.15, ruff et pytest en dépendances de dev
+requirements.txt               copie minimale des dépendances (pyproject.toml fait foi)
 ```
 
 ## Installation
@@ -109,6 +170,35 @@ Accéder ou se maintenir sans autorisation dans un système informatique, ou en 
 est un délit en France (articles 323-1 à 323-3 du Code pénal), y compris sur le réseau de l'université.
 Les essais d'attaque de ce projet ne visent que l'automate simulé, sur le poste local ou sur le réseau
 isolé de la salle de TP.
+
+## Cybersécurité : les failles de Modbus TCP
+
+Modbus date de 1979. Il a été conçu pour relier un automate à quelques équipements sur une liaison série, dans un
+atelier fermé où l'on supposait que tout appareil branché était digne de confiance. Modbus TCP reprend ce principe sur
+un réseau Ethernet, port 502. La sécurité n'a jamais fait partie du protocole : ce sont des **absences**, pas des bogues.
+
+| Faille | Ce que cela veut dire | Où on la voit dans le projet |
+|---|---|---|
+| **Pas d'authentification** | Le serveur ne demande pas qui parle. L'*unit id* est une adresse, pas un identifiant secret. | Le script d'audit agit comme l'IHM, sans mot de passe (scénarios 2 à 5). |
+| **Pas d'autorisation** | Tout client peut utiliser tous les codes fonction. Il n'existe pas de rôle « lecture seule » dans le protocole. | L'intrus écrit CO et HR comme un opérateur. |
+| **Pas de chiffrement** | Les trames circulent en clair : adresse, valeur et code fonction se lisent à l'œil. | L'écriture de 22 000 V dans HR 0 donne `06 00 00 55 F0` (voir [l'analyse de risques](docs/analyse-risques.md), section 9). |
+| **Pas d'intégrité ni de signature** | Rien ne prouve que la réponse vient de l'automate ni qu'elle n'a pas été modifiée en route. | Un homme du milieu pourrait fausser l'écran de l'opérateur (non testé). |
+| **Pas de mémoire des actes** | L'automate prend la dernière écriture reçue et ne garde pas la trace de qui l'a envoyée. | Une consigne plausible apparaît comme un réglage d'opérateur (scénario 5). |
+| **Cartographie découvrable** | Une adresse inexistante répond par une exception, donc on retrouve la carte mémoire en sondant. | La commande `identify` reconstruit la carte sans documentation (scénario 1). |
+
+Le tableau se lit avec la triade **confidentialité, intégrité, disponibilité** :
+
+- **Confidentialité** : tout est lisible par tout le monde (scénarios 1 et 2). La charge d'un quartier renseigne sur
+  l'activité de ses habitants.
+- **Intégrité** : les ordres et les consignes sont acceptés sans contrôle d'origine (scénarios 4 et 5). Seul le bornage
+  des valeurs, côté automate, limite les dégâts.
+- **Disponibilité** : arrêter le régleur supprime la régulation sans alarme immédiate (scénario 3). Dans l'industrie,
+  c'est souvent la disponibilité et la sûreté qui comptent le plus.
+
+Ce que le projet ne montre pas : l'automate simulé tourne sur le poste local, sans pare-feu ni équipement réseau, et
+nous n'avons pas testé d'interception du trafic ni de saturation. Un équipement réel peut se comporter autrement
+(connexions limitées, codes fonction de diagnostic, mauvaise gestion d'une trame mal formée). Les parades sont dans la
+section « Contre-mesures » ; la version détaillée de cette partie est dans [docs/analyse-risques.md](docs/analyse-risques.md).
 
 ## Script d'audit Modbus
 

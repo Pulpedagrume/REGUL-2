@@ -1,5 +1,7 @@
 # Cartographie mémoire de l'automate
 
+[← Retour au README](../README.md) · [Version tableur](../table-adresses.csv) · [Analyse de risques](analyse-risques.md)
+
 Automate simulé : régulation de tension d'un poste HTB/HTA (`plc/server.py`).
 
 | Paramètre | Valeur |
