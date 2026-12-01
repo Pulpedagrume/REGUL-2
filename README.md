@@ -111,7 +111,6 @@ Le README est le point d'entrée : tous les autres documents sont listés ici, c
 | [docs/analyse-risques.md](docs/analyse-risques.md) | Essais d'attaque, failles de Modbus en détail, contre-mesures | Évaluer les risques |
 | [docs/rapport-audit.md](docs/rapport-audit.md) | Rapport produit par la commande `report` à partir du journal | Voir un exemple de sortie du script |
 | [docs/captures/](docs/captures/) | Captures de l'IHM pendant les essais | Voir l'effet des attaques |
-| [documentation.pdf](documentation.pdf) | Documentation technique : architecture, code, import du flux | Comprendre le fonctionnement interne |
 
 Le code et la configuration :
 
@@ -233,6 +232,16 @@ Le compte rendu complet, avec les mesures et les captures, est dans
 | Prises forcées | `write coil 1 0` puis `write coil 3 1` | La tension perd 1,2 kV en 2 s |
 | Consigne de 22 kV | `write register 0 22000` | Appliquée : le quartier est alimenté à 21,6 kV |
 | Consigne de 30 kV | `write register 0 30000` | Refusée par l'automate, alarme DI 3 |
+
+L'IHM en fonctionnement normal, puis pendant trois des scénarios (captures d'un rejeu du 01/12/2026) :
+
+![IHM en fonctionnement normal : tension dans les seuils, régulation automatique](docs/captures/0_fonctionnement_normal.png)
+
+![Prises forcées : six ordres « Prise - » en mode manuel, la tension passe sous le seuil bas](docs/captures/4_prises_forcees.png)
+
+![Consigne de 22 kV : la prise monte à 17 et la tension dépasse 21,5 kV](docs/captures/5_consigne_22kV.png)
+
+![Consigne de 30 kV : refusée par l'automate, seul le voyant « Consigne refusée » s'allume](docs/captures/6_consigne_30kV_refusee.png)
 
 Deux points ressortent :
 
