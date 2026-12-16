@@ -45,7 +45,11 @@ Je suis parti de la grandeur à réguler : la tension de sortie du poste, nomina
 
 ![Charge du poste selon le jour et l'heure : creux de nuit, pointe du soir à 950 A, saison figée en hiver dans le modèle retenu](docs/captures/modele_charge_jour_heure.png)
 
-La carte ci-dessus montre la charge du poste selon l'heure et le jour de l'année (courant = 950 A × profil horaire × facteur de saison). Le modèle retenu ne garde que la ligne de janvier.
+La carte ci-dessus représente mon modèle initial, plus complet : la charge du poste dépend de l'heure et du jour de l'année (courant = 950 A × profil horaire × facteur de saison). Je me suis ensuite rabattu sur un modèle plus simple, celui qui est réellement implémenté dans l'automate : la saison est figée en hiver (facteur 1) et seul le profil horaire fait varier la charge. Cela correspond à la ligne de janvier de la carte.
+
+![Modèle réellement implémenté : charge de 428 A à 950 A sur la journée, et tension à prise fixe qui reste sous le seuil bas sans régulation](docs/captures/modele_implemente.png)
+
+Ce graphique montre ce qui est en place dans l'automate : la charge suit le profil horaire (creux de 428 A à 4 h, pointe de 950 A à 19 h), et à prise neutre la tension reste toujours sous le seuil bas (de 19 572 V à 19 050 V). C'est pourquoi la régulation doit monter la prise.
 
 La charge est la perturbation. Je l'ai modélisée par une courbe horaire (creux la nuit, pointe le soir) multipliée par un facteur de saison, puis j'ai gardé la version la plus simple qui conserve le comportement utile : saison figée en hiver, tension amont fixe, courbe réduite à quelques points et seulement l'heure et la prise comme variables. L'écart avec le modèle complet reste sous une prise. La charge suit sa courbe avec une inertie de quelques secondes et le temps est accéléré (1 s réelle = 6 minutes) pour qu'une journée tienne en 4 minutes et que les essais soient observables. L'automate lit la tension toutes les 200 ms (cycle de scan) et ne bouge la prise qu'après 5 s hors bande, comme un vrai régleur en charge, qui évite de faire usure et pompage.
 
