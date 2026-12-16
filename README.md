@@ -43,6 +43,10 @@ $$
 
 Je suis parti de la grandeur à réguler : la tension de sortie du poste, nominale à 20 kV. Elle dépend de trois choses seulement : la tension reçue du réseau amont (HTB), le rapport de transformation fixé par la prise, et la chute de tension due au courant de charge. J'ai donc écrit une seule équation, U_HTA = 20 kV × (1 + 1,25 % × (prise − 9)) − 1 V par ampère. La prise 9 est la prise neutre et il y a 17 prises, ce qui donne environ ±2 kV de plage de réglage. Le coefficient de 1 V par ampère fixe l'ordre de grandeur : avec une pointe de 950 A, la tension perd environ 1 kV par rapport à la nuit, soit quatre prises à rattraper. C'est assez pour que la régulation ait un vrai travail à faire sans saturer la plage.
 
+![Charge du poste selon le jour et l'heure : creux de nuit, pointe du soir à 950 A, saison figée en hiver dans le modèle retenu](docs/captures/modele_charge_jour_heure.png)
+
+La carte ci-dessus montre la charge du poste selon l'heure et le jour de l'année (courant = 950 A × profil horaire × facteur de saison). Le modèle retenu ne garde que la ligne de janvier.
+
 La charge est la perturbation. Je l'ai modélisée par une courbe horaire (creux la nuit, pointe le soir) multipliée par un facteur de saison, puis j'ai gardé la version la plus simple qui conserve le comportement utile : saison figée en hiver, tension amont fixe, courbe réduite à quelques points et seulement l'heure et la prise comme variables. L'écart avec le modèle complet reste sous une prise. La charge suit sa courbe avec une inertie de quelques secondes et le temps est accéléré (1 s réelle = 6 minutes) pour qu'une journée tienne en 4 minutes et que les essais soient observables. L'automate lit la tension toutes les 200 ms (cycle de scan) et ne bouge la prise qu'après 5 s hors bande, comme un vrai régleur en charge, qui évite de faire usure et pompage.
 
 ## Utilisation de l'IA
@@ -54,6 +58,7 @@ Avant de solliciter Claude Code, je passe par Gemini pour mettre à plat le cont
 | Partie | Ce que Claude a fait |
 |---|---|
 | Automate (`plc/server.py`) | La partie technique : serveur Modbus avec `pymodbus`, `asyncio` et cycle de scan. |
+| Modèle de simulation de la tension | J'ai défini moi-même les variables qui font varier la tension de sortie et la charge (heure, saison, prise, courant). L'IA m'a ensuite aidé à dimensionner correctement les formules (coefficients, ordres de grandeur) pour obtenir un modèle réaliste. |
 | IHM Node-RED | Aide pour la configuration des nœuds Modbus et corrections. |
 | Script d'audit (`cli/modbus_audit.py`) | Écrit à partir de ma demande. |
 | Tests (`tests/`) | Écrits à partir de ma demande. |
@@ -118,7 +123,7 @@ l'automate simulé du poste local. Quatre hypothèses sont posées avant les ess
 |---|---|---|
 | H1 | L'automate exécute toute écriture bien formée, sans distinguer l'IHM d'un intrus | Scénarios 3, 4 et 5 |
 | H2 | Le bornage des consignes arrête une valeur absurde, mais pas une valeur plausible | Scénarios 5 et 6 |
-| H3 | La mesure de tension ne peut pas être écrite par le réseau (registre d'entrée), mais pourrait être trompée à l'écran | Test `test_mesures_non_falsifiables` (la partie « écran » n'est pas testée) |
+| H3 | La mesure de tension ne peut pas être écrite par le réseau (registre d'entrée), mais pourrait être trompée à l'écran | Test `test_mesures_non_falsifiables` : écrire à l'adresse 0 modifie la consigne (HR 0), pas la mesure (IR 0) ; la partie « écran » n'est pas testée |
 | H4 | L'attaque la plus discrète, l'arrêt du régleur, ne déclenche aucune alarme immédiate | Scénario 3 |
 
 Livrables attendus : des scénarios mesurés, des tests automatiques qui les rejouent, et des contre-mesures.
@@ -180,6 +185,8 @@ npm install node-red-contrib-modbus @flowfuse/node-red-dashboard
 uv run plc/server.py                      # l'automate (port 502 ; --port 5020 sous Linux/macOS)
 node-red                                  # dans un autre terminal
 ```
+
+L'automate n'écoute qu'en local (127.0.0.1). Si vous le lancez sur le port 5020, passez aussi `--port 5020` au script d'audit (port 502 par défaut) et dans le nœud de connexion Node-RED.
 
 Dans Node-RED (http://127.0.0.1:1880) : menu, Importer, `nodered/flows.json`, puis Déployer.
 La page de supervision est http://127.0.0.1:1880/dashboard/regulation.
