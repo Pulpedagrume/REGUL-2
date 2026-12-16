@@ -69,9 +69,7 @@ Sur la partie audit et tests d'intrusion (cli/modbus_audit.py et scénarios d'at
 
 ### Méthode de travail
 
-1. **Cadre** Avant de demander quoi que ce soit, je décide du sujet (régulation de tension d'un poste HTB/HTA),
-   de l'architecture (automate, IHM, script d'audit, tout en Modbus TCP) et de ce qui est hors périmètre. Ce cadrage est
-   écrit dans la « Description prospective du projet », rédigée avant les essais.
+1. **Cadre** J'ai entièrement conçu le système avant d'ouvrir l'IA, le modèle physique de régulation HTB/HTA, l'architecture globale (automate, IHM, script d'audit en Modbus TCP), la cartographie mémoire et le périmètre des tests.
 2. **Demander par petites étapes.** Une demande = une tâche précise (« lance l'automate », « sépare le projet en
    parties »), jamais « fais tout le projet ».
 3. **Donner le contexte.** Claude lit le README et le code du dépôt ; je précise la contrainte quand elle compte (par
