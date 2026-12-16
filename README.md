@@ -11,12 +11,12 @@ Ce projet simule la régulation de tension d'un poste HTB/HTA : un automate Modb
 La tension livrée aux consommateurs doit rester proche de sa valeur nominale (20 kV). Trop basse, les moteurs chauffent et les appareils s'arrêtent ; trop haute, le matériel s'abîme. Or elle baisse naturellement quand la charge augmente. Les consommateurs demandent plus de puissance (P = U × I) et, la tension étant à peu près imposée, c'est le courant I qui augmente. Ce courant traverse la résistance R du réseau, qui est fixe, et y provoque une chute de tension R × I. La tension qui reste pour les consommateurs, U_source − R × I, est donc d'autant plus basse que le courant est élevé (le soir, en hiver avec le chauffage) : à prise fixe, elle perd environ 1 kV entre une nuit d'été et un soir d'hiver. On régule donc en changeant la prise du transformateur (environ 0,25 kV par prise) : on la monte quand la tension est trop basse, on la descend quand elle est trop haute.
 
 ## Modèle de simulation de la tension
-La tension de sortie U_HTA ne dépend pas directement du jour : 
-Elle découle d’une chaîne de calcul. L’heure fait varier la charge et la tension du réseau (courbe type de la journée P(h), avec un creux la nuit et une pointe le soir).
-Le jour fait varier la charge selon la saison S(jour)
+La tension de sortie U_HTA ne dépend pas directement du jour :
+Elle découle d'une chaîne de calcul. L'heure fait varier la charge et la tension du réseau (courbe type de la journée P(h), avec un creux la nuit et une pointe le soir).
+Le jour fait varier la charge selon la saison S(jour).
 Cette variation est représentée par un facteur allant de 0 à 1 : plus ce facteur est élevé, plus il y a de charge sur le réseau. Par exemple, en hiver, le facteur est maximal (1) : le chauffage électrique fait monter la consommation, la charge est élevée et la tension baisse davantage. En été, le facteur est plus faible (0,6) : la charge est environ 40 % plus basse et la chute de tension est moins marquée.
 
-. La prise du régleur ajuste le rapport de transformation (1,25 % par prise, 0,25 kV environ). 
+. La prise du régleur ajuste le rapport de transformation (1,25 % par prise, 0,25 kV environ).
 
 Le modèle complet ajoute deux petits aléas lents, qui rendent chaque journée différente :
 
@@ -26,11 +26,11 @@ I_{\text{charge}} = 950 \times P(h) \times S(\text{jour}) \quad \text{(en A)}   
 \\
 U_{HTB} = 64 - 2 \times P(h) \quad \text{(en kV)}       \\
 \\
-U_{HTA} = 20 \times \frac{U_{HTB}}{63} \times \left(1 + 0.0125 \times (\text{prise} - 9)\right) - 0.001 \times I_{\text{charge}}    \text{   (en kV)}
+U_{HTA} = 20 \times \frac{U_{HTB}}{63} \times \left(1 + 0{,}0125 \times (\text{prise} - 9)\right) - 0{,}001 \times I_{\text{charge}}    \text{   (en kV)}
 \end{aligned}
 $$
 
-Pour démarrer,  : plus d’aléas, saison figée en hiver (S = 1), tension amont fixée à 63 kV, et courbe de journée réduite à 4 points (4 h : 0,45 ; 9 h : 0,85 ; 19 h : 1,00). Il ne reste que l’heure et la prise comme variables, et l’écart avec le modèle complet reste inférieur à une prise (de −0,12 à +0,32 kV sur la journée). Cette version garde l’essentiel : la tension baisse quand la charge monte, et il faut remonter la prise pour compenser.
+Pour démarrer, : plus d'aléas, saison figée en hiver (S = 1), tension amont fixée à 63 kV, et courbe de journée réduite à 4 points (4 h : 0,45 ; 9 h : 0,85 ; 19 h : 1,00). Il ne reste que l'heure et la prise comme variables, et l'écart avec le modèle complet reste inférieur à une prise (de −0,12 à +0,32 kV sur la journée). Cette version garde l'essentiel : la tension baisse quand la charge monte, et il faut remonter la prise pour compenser.
 
 $$
 \begin{aligned}
@@ -72,11 +72,11 @@ Plutôt que d'exploser ma fenêtre de contexte et de perdre en précision sur de
 
 ### Contraintes liées aux modèles d'IA
 
-Sur la partie audit et tests d'intrusion (cli/modbus_audit.py et scénarios d'attaque), les modèles récents ont bloqué plusieurs demandes par mesure de sécurité, même en précisant que la cible était un automate simulé en local (127.0.0.1). J'ai dû basculer sur un modèle plus ancien et moins restrictif pour générer le client d'audit, tout en limitant strictement les essais à mon environnement local isolé.
+Sur la partie audit et tests d'intrusion (`cli/modbus_audit.py` et scénarios d'attaque), les modèles récents ont bloqué plusieurs demandes par mesure de sécurité, même en précisant que la cible était un automate simulé en local (127.0.0.1). J'ai dû basculer sur un modèle plus ancien et moins restrictif pour générer le client d'audit, tout en limitant strictement les essais à mon environnement local isolé.
 
 ### Méthode de travail
 
-1. **Cadre** J'ai entièrement conçu le système avant d'ouvrir l'IA, le modèle physique de régulation HTB/HTA, l'architecture globale (automate, IHM, script d'audit en Modbus TCP), la cartographie mémoire et le périmètre des tests.
+1. **Cadre.** J'ai entièrement conçu le système avant d'ouvrir l'IA : le modèle physique de régulation HTB/HTA, l'architecture globale (automate, IHM, script d'audit en Modbus TCP), la cartographie mémoire et le périmètre des tests.
 2. **Demander par petites étapes.** Une demande = une tâche précise (« lance l'automate », « sépare le projet en
    parties »), jamais « fais tout le projet ».
 3. **Donner le contexte.** Claude lit le README et le code du dépôt ; je précise la contrainte quand elle compte (par
@@ -187,7 +187,7 @@ La page de supervision est http://127.0.0.1:1880/dashboard/regulation.
 ## Ce que fait l'automate
 
 - **Procédé** : la charge du quartier suit une courbe horaire (creux à 4 h, pointe à 19 h) avec une
-  inertie de quelques secondes. La tension vaut 20 kV x (1 + 1,25 % x (prise - 9)) - 1 V par ampère.
+  inertie de quelques secondes. La tension vaut 20 kV × (1 + 1,25 % × (prise − 9)) − 1 V par ampère.
   Le temps est accéléré : 1 s réelle = 6 minutes, une journée dure 4 minutes.
 - **Régulation** : en mode automatique, si la tension reste 5 s hors de la bande (consigne ± bande morte),
   l'automate monte ou descend la prise d'un cran. En mode manuel, les commandes Prise + et Prise -
@@ -204,6 +204,7 @@ uv run pytest
 uv run ruff format .
 uv run ruff check .
 ```
+
 ## Cybersécurité : les failles de Modbus TCP
 
 Modbus date de 1979. Il a été conçu pour relier un automate à quelques équipements sur une liaison série, dans un
@@ -229,7 +230,7 @@ Le tableau se lit avec la triade **confidentialité, intégrité, disponibilité
   c'est souvent la disponibilité et la sûreté qui comptent le plus.
 
 Ce que le projet ne montre pas : l'automate simulé tourne sur le poste local, sans pare-feu ni équipement réseau, et
-nous n'avons pas testé d'interception du trafic ni de saturation. Un équipement réel peut se comporter autrement
+je n'ai pas testé d'interception du trafic ni de saturation. Un équipement réel peut se comporter autrement
 (connexions limitées, codes fonction de diagnostic, mauvaise gestion d'une trame mal formée). Les parades sont dans la
 section « Contre-mesures » ; la version détaillée de cette partie est dans [docs/analyse-risques.md](docs/analyse-risques.md).
 
