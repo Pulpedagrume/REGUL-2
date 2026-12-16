@@ -35,9 +35,6 @@ $$
 
 ## Contexte
 
-BUT GEII 3, module « Python et cybersécurité pour l'industrie » (2026).
-Auteurs : *à compléter*.
-
 Le projet représente un système industriel simple, la régulation de tension d'un poste HTB/HTA,
 piloté par un automate Modbus TCP et supervisé par une IHM Node-RED. Il sert ensuite à montrer
 qu'un protocole industriel sans authentification comme Modbus accepte les ordres de n'importe quel
