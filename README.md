@@ -44,6 +44,8 @@ poste du réseau.
 
 J'ai utilisé un assistant IA, **Claude Sonnet 5.5 (effort « medium »)**, dans Claude Code. Voici ce qu'il a fait :
 
+Avant de solliciter Claude Code, je passe par Gemini pour mettre à plat le contexte et formuler des consignes précises. Cet alignement en amont évite les approximations et rend l'exécution beaucoup plus fiable.
+
 | Partie | Ce que Claude a fait |
 |---|---|
 | Automate (`plc/server.py`) | La partie technique : serveur Modbus avec `pymodbus`, `asyncio` et cycle de scan. |
