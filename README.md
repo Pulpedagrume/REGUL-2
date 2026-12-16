@@ -278,6 +278,8 @@ L'IHM en fonctionnement normal, puis pendant trois des scénarios (captures d'un
 
 ![Consigne de 30 kV : refusée par l'automate, seul le voyant « Consigne refusée » s'allume](docs/captures/6_consigne_30kV_refusee.png)
 
+Une vidéo de démonstration des attaques est disponible : [docs/demo_attaque.mp4](docs/demo_attaque.mp4) (cliquer pour la lire dans GitHub).
+
 Deux points ressortent :
 
 - **Une consigne hors plage est bloquée, une consigne plausible ne l'est pas.** À 30 kV, l'automate refuse
