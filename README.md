@@ -43,6 +43,20 @@ piloté par un automate Modbus TCP et supervisé par une IHM Node-RED. Il sert e
 qu'un protocole industriel sans authentification comme Modbus accepte les ordres de n'importe quel
 poste du réseau.
 
+## Utilisation de l'IA
+
+J'ai utilisé un assistant IA, **Claude Sonnet 5.5 (effort « medium »)**, dans Claude Code. Voici ce qu'il a fait :
+
+| Partie | Ce que Claude a fait |
+|---|---|
+| Automate (`plc/server.py`) | La partie technique : serveur Modbus avec `pymodbus`, `asyncio` et cycle de scan. |
+| IHM Node-RED | Aide pour la configuration des nœuds Modbus et corrections. |
+| Script d'audit (`cli/modbus_audit.py`) | Écrit à partir de ma demande. |
+| Tests (`tests/`) | Écrits à partir de ma demande. |
+| Documents (analyse de risques, cartographie mémoire, rapport d'audit) | Rédaction et mise en forme. |
+
+Claude n'a pas choisi le sujet ni décidé du périmètre du projet.
+
 ## Description prospective du projet
 
 Ce que le projet devait être, écrit avant les essais. Les résultats sont dans la section « Scénarios d'attaque ».

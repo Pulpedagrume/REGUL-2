@@ -112,7 +112,7 @@ def cmd_report(client, args):
     rapport = [
         "# Rapport d'audit Modbus TCP",
         "",
-        f"Généré le {datetime.datetime.now():%d/%m/%Y à %H:%M} à partir de `{LOG_FILE}`.",
+        f"Rapport du {datetime.datetime.now():%d/%m/%Y à %H:%M} à partir de `{LOG_FILE}`.",
         "",
         "## Constats",
         "",

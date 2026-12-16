@@ -1,6 +1,6 @@
 # Rapport d'audit Modbus TCP
 
-Généré le 30/11/2026 à 16:16 à partir de `logs/audit.log`.
+Rapport du 30/11/2026 à 16:16 à partir de `logs/audit.log`.
 
 ## Constats
 
