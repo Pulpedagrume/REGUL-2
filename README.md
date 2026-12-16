@@ -100,6 +100,14 @@ Exemples de demandes réelles :
 | « Est-ce qu'il y a des parties que j'aurais pu rédiger moi de A à Z ? » | Une analyse de ce qui est à ma portée et de ce qui demande plus de niveau. |
 | « sépare le projet en différentes parties et dis-moi lesquelles sont de l'IA » | Le découpage qui m'a servi à rédiger cette section. |
 
+### Gérer la longueur d'une conversation
+
+Plus une conversation est longue, plus elle coûte de tokens, et plus l'agent perd en précision, parce que tout l'historique
+occupe sa fenêtre de contexte. Plutôt que de prolonger une conversation, je demande à l'agent d'écrire un fichier de
+passation : ce qui est fait, les décisions prises, ce qui reste à faire et les fichiers concernés. J'ouvre ensuite une
+nouvelle conversation qui part de ce seul fichier. L'agent repart avec l'essentiel en quelques lignes, au lieu de relire
+tout l'échange. J'économise du contexte et des tokens, et l'agent garde le fil du projet.
+
 ### Limites de l'aide de l'IA
 
 - Claude n'est pas une source : je vérifie les formules, les adresses Modbus et les valeurs sur le projet lui-même.
