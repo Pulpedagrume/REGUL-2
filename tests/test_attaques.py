@@ -56,7 +56,7 @@ def test_espionnage_lecture_libre(intrus):
 
 
 def test_forcer_les_prises_en_manuel(intrus):
-    """Scénario 3 : passage en manuel puis descente forcée de la prise."""
+    """Scénario 4 : passage en manuel puis descente forcée de la prise."""
     intrus.write_coil(server.CO_AUTO, False, device_id=1)
     prise_avant = lire_ir(intrus)[1]
     for _ in range(3):
@@ -68,7 +68,7 @@ def test_forcer_les_prises_en_manuel(intrus):
 
 
 def test_consigne_dans_la_plage_acceptee(intrus):
-    """Scénario 4 : une consigne extrême mais autorisée (22 kV) est appliquée."""
+    """Scénario 5 : une consigne extrême mais autorisée (22 kV) est appliquée."""
     intrus.write_register(server.HR_SETPOINT, 22000, device_id=1)
     time.sleep(0.5)
     assert intrus.read_holding_registers(0, count=1, device_id=1).registers[0] == 22000
@@ -77,7 +77,7 @@ def test_consigne_dans_la_plage_acceptee(intrus):
 
 
 def test_consigne_hors_plage_refusee(intrus):
-    """Scénario 5 (contre-mesure) : 30 kV est accepté par le protocole mais refusé par l'automate."""
+    """Scénario 6 (contre-mesure) : 30 kV est accepté par le protocole mais refusé par l'automate."""
     reponse = intrus.write_register(server.HR_SETPOINT, 30000, device_id=1)
     assert not reponse.isError()  # le protocole ne protège rien
     time.sleep(0.5)
@@ -94,7 +94,7 @@ def test_mesures_non_falsifiables(intrus):
 
 
 def test_arret_du_regleur(intrus):
-    """Scénario 6 : l'intrus arrête le régleur ; même en manuel, plus aucune prise ne bouge."""
+    """Scénario 3 : l'intrus arrête le régleur ; même en manuel, plus aucune prise ne bouge."""
     intrus.write_coil(server.CO_REGULATION, False, device_id=1)
     intrus.write_coil(server.CO_AUTO, False, device_id=1)
     prise_avant = lire_ir(intrus)[1]

@@ -11,7 +11,7 @@ import asyncio
 from pymodbus.server import ModbusTcpServer
 from pymodbus.simulator import DataType, SimData, SimDevice
 
-HOST = "0.0.0.0"
+HOST = "127.0.0.1"  # écoute locale seulement : 0.0.0.0 exposerait l'automate au réseau
 PORT = 502
 DEVICE_ID = 1
 CYCLE = 0.2  # durée d'un cycle de scan en secondes

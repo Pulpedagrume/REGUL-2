@@ -7,7 +7,7 @@ Automate simulé : régulation de tension d'un poste HTB/HTA (`plc/server.py`).
 | Paramètre | Valeur |
 |---|---|
 | Protocole | Modbus TCP |
-| Adresse / port | `0.0.0.0:502` par défaut (`--host`, `--port`) ; 5020 sous Linux/macOS sans droits root |
+| Adresse / port | `127.0.0.1:502` par défaut (local seulement) (`--host`, `--port`) ; 5020 sous Linux/macOS sans droits root |
 | Unit id | 1 |
 | Adressage | base 0 (HR 0 = 40001 dans la notation des automates réels) |
 | Cycle de scan | 200 ms |

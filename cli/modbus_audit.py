@@ -75,6 +75,7 @@ def cmd_read(client, args):
         valeurs = lire_tout(client, args.unit)
         if valeurs is None:
             print("Erreur de lecture.")
+            log("read ERREUR")
         else:
             co, di, hr, ir = valeurs
             print(f"CO {[int(b) for b in co]}  DI {[int(b) for b in di]}  HR {hr}  IR {ir}")
@@ -109,6 +110,8 @@ def cmd_report(client, args):
     with open(LOG_FILE, encoding="utf-8") as f:
         lignes = f.read().splitlines()
     ecritures = [ligne for ligne in lignes if "| write" in ligne]
+    lectures = [ligne for ligne in lignes if "| read" in ligne]
+    erreurs = [ligne for ligne in lectures if "ERREUR" in ligne]
     rapport = [
         "# Rapport d'audit Modbus TCP",
         "",
@@ -117,7 +120,7 @@ def cmd_report(client, args):
         "## Constats",
         "",
         f"- {len(lignes)} actions journalisées, dont {len(ecritures)} écritures.",
-        "- Aucune authentification n'a été demandée : toutes les lectures ont abouti.",
+        f"- {len(lectures) - len(erreurs)} lectures abouties sur {len(lectures)} sans qu'aucune authentification ne soit demandée.",
         "- Les écritures sont acceptées par le protocole ; seul l'automate peut les refuser.",
         "",
         "## Écritures réalisées",
