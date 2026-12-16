@@ -82,39 +82,6 @@ Claude n'a pas choisi le sujet ni décidé du périmètre du projet.
 6. **Garder la trace.** Chaque étape est dans l'historique git, et les modifications faites avec Claude portent la mention
    `Co-Authored-By`.
 
-### Comment j'écris un prompt
-
-- En français, court, avec un seul objectif.
-- Je dis ce que je veux obtenir et la contrainte : pas seulement « écris le script », mais « un script en ligne de commande
-  qui lit et écrit sur l'automate simulé, limité à 127.0.0.1 ».
-- Je précise le niveau attendu : « code simple, que je puisse expliquer ».
-- Je demande d'expliquer avant d'accepter, par exemple « explique ce que tu as fait », puis je relis le code.
-- Quand le résultat ne convient pas, je redemande en précisant ce qui ne va pas, sans repartir de zéro.
-
-Exemples de demandes réelles :
-
-| Demande | Ce qu'elle a produit |
-|---|---|
-| « comment lancer le tout ? » | La liste des commandes pour l'automate, Node-RED et le script d'audit, tirée du README. |
-| « lance l'automate pour moi » | Lancement de `uv run plc/server.py` et vérification que le port 502 écoute. |
-| « Est-ce qu'il y a des parties que j'aurais pu rédiger moi de A à Z ? » | Une analyse de ce qui est à ma portée et de ce qui demande plus de niveau. |
-| « sépare le projet en différentes parties et dis-moi lesquelles sont de l'IA » | Le découpage qui m'a servi à rédiger cette section. |
-
-### Gérer la longueur d'une conversation
-
-Plus une conversation est longue, plus elle coûte de tokens, et plus l'agent perd en précision, parce que tout l'historique
-occupe sa fenêtre de contexte. Plutôt que de prolonger une conversation, je demande à l'agent d'écrire un fichier de
-passation : ce qui est fait, les décisions prises, ce qui reste à faire et les fichiers concernés. J'ouvre ensuite une
-nouvelle conversation qui part de ce seul fichier. L'agent repart avec l'essentiel en quelques lignes, au lieu de relire
-tout l'échange. J'économise du contexte et des tokens, et l'agent garde le fil du projet.
-
-### Limites de l'aide de l'IA
-
-- Claude n'est pas une source : je vérifie les formules, les adresses Modbus et les valeurs sur le projet lui-même.
-- Je ne comprends pas chaque détail de `pymodbus` ni de `asyncio` ; seul le principe de l'automate (lire, traiter, écrire)
-  est maîtrisé.
-- Le texte de cette section a été rédigé avec l'aide de Claude à partir de ce que je lui ai dit.
-
 ## Description prospective du projet
 
 Ce que le projet devait être, écrit avant les essais. Les résultats sont dans la section « Scénarios d'attaque ».
