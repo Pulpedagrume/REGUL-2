@@ -57,6 +57,56 @@ J'ai utilisé un assistant IA, **Claude Sonnet 5.5 (effort « medium »)**, dans
 
 Claude n'a pas choisi le sujet ni décidé du périmètre du projet.
 
+### Outil et modèle
+
+- **Modèle** : Claude Sonnet 5.5 (identifiant `claude-sonnet-5-5`), réglé sur l'effort « medium ».
+- **Outil** : Claude Code, l'extension de VS Code. Il lit les fichiers du dossier, lance des commandes (`uv`, `git`, `npm`)
+  et modifie le code directement. Il n'a pas de mémoire entre deux sessions : il relit le README et le code à chaque fois.
+- **Au début du projet**, j'ai aussi utilisé Claude en version cloud (en ligne), avant de passer à Claude Code.
+- **Données envoyées** : le code et les documents du projet. Le projet ne contient aucun secret et la cible des essais est
+  l'automate simulé local (127.0.0.1).
+
+### Méthode de travail
+
+1. **Cadrer moi-même.** Avant de demander quoi que ce soit, je décide du sujet (régulation de tension d'un poste HTB/HTA),
+   de l'architecture (automate, IHM, script d'audit, tout en Modbus TCP) et de ce qui est hors périmètre. Ce cadrage est
+   écrit dans la « Description prospective du projet », rédigée avant les essais.
+2. **Demander par petites étapes.** Une demande = une tâche précise (« lance l'automate », « sépare le projet en
+   parties »), jamais « fais tout le projet ».
+3. **Donner le contexte.** Claude lit le README et le code du dépôt ; je précise la contrainte quand elle compte (par
+   exemple : « ce qui est simple, je le fais ; ce qui est trop technique, c'est Claude »).
+4. **Vérifier ce qu'il produit.** Je lance l'automate, je regarde l'IHM, j'exécute `uv run pytest` et j'observe les
+   attaques moi-même avant de garder un résultat. Un résultat n'est pas écrit dans l'analyse tant qu'il n'a pas été vu.
+5. **Corriger quand c'est faux.** Claude se trompe : par exemple, en modifiant ce README, il a supprimé par erreur le titre
+   d'une section ; je l'ai vu en relisant, et il l'a rétabli. Les erreurs de ce genre sont la raison de la relecture.
+6. **Garder la trace.** Chaque étape est dans l'historique git, et les modifications faites avec Claude portent la mention
+   `Co-Authored-By`.
+
+### Comment j'écris un prompt
+
+- En français, court, avec un seul objectif.
+- Je dis ce que je veux obtenir et la contrainte : pas seulement « écris le script », mais « un script en ligne de commande
+  qui lit et écrit sur l'automate simulé, limité à 127.0.0.1 ».
+- Je précise le niveau attendu : « code simple, que je puisse expliquer ».
+- Je demande d'expliquer avant d'accepter, par exemple « explique ce que tu as fait », puis je relis le code.
+- Quand le résultat ne convient pas, je redemande en précisant ce qui ne va pas, sans repartir de zéro.
+
+Exemples de demandes réelles :
+
+| Demande | Ce qu'elle a produit |
+|---|---|
+| « comment lancer le tout ? » | La liste des commandes pour l'automate, Node-RED et le script d'audit, tirée du README. |
+| « lance l'automate pour moi » | Lancement de `uv run plc/server.py` et vérification que le port 502 écoute. |
+| « Est-ce qu'il y a des parties que j'aurais pu rédiger moi de A à Z ? » | Une analyse de ce qui est à ma portée et de ce qui demande plus de niveau. |
+| « sépare le projet en différentes parties et dis-moi lesquelles sont de l'IA » | Le découpage qui m'a servi à rédiger cette section. |
+
+### Limites de l'aide de l'IA
+
+- Claude n'est pas une source : je vérifie les formules, les adresses Modbus et les valeurs sur le projet lui-même.
+- Je ne comprends pas chaque détail de `pymodbus` ni de `asyncio` ; seul le principe de l'automate (lire, traiter, écrire)
+  est maîtrisé.
+- Le texte de cette section a été rédigé avec l'aide de Claude à partir de ce que je lui ai dit.
+
 ## Description prospective du projet
 
 Ce que le projet devait être, écrit avant les essais. Les résultats sont dans la section « Scénarios d'attaque ».
