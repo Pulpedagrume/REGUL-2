@@ -68,7 +68,7 @@ J'ai utilisé **Claude Sonnet 5.5 (effort « medium »)** dans Claude Code pour 
 
 **Préparer avant de demander.** Avant de solliciter Claude Code, je passe par Gemini pour mettre à plat le contexte et formuler des consignes précises. Cet alignement en amont limite les approximations : l'agent reçoit une tâche claire plutôt qu'une idée vague.
 
-**Maîtriser le contexte.** Plus une conversation s'allonge, plus le modèle perd en précision et plus elle consomme de tokens. Quand elle devient longue, je demande à l'agent un fichier de passation (ce qui est fait, les décisions prises, ce qui reste à faire, les fichiers touchés) et je repars d'une conversation vierge avec ce fichier. Le contexte reste ciblé et chaque session démarre avec l'essentiel.
+**Maîtriser le contexte.** Plus une conversation s'allonge, plus le modèle perd en précision et plus elle consomme de tokens. Quand elle devient longue, je demande à l'agent un fichier de passation (ce qui est fait, les décisions prises, ce qui reste à faire, les fichiers touchés) et je repars d'une conversation vierge avec ce fichier. Le contexte reste ciblé et chaque session démarre avec l'essentiel. J'utilise aussi deux autres techniques : déléguer les recherches ou les tâches annexes à des sous-agents, qui travaillent dans leur propre contexte et ne renvoient que leur conclusion, ce qui évite de polluer la conversation principale ; et compacter la conversation, c'est-à-dire la résumer pour libérer de la place sans repartir de zéro.
 
 **Vérifier moi-même.** Je ne garde rien que je n'ai pas contrôlé : je lance l'automate, je regarde l'IHM, j'exécute `uv run pytest` et j'observe les attaques avant de les écrire dans l'analyse. Quand l'IA se trompe, je le vois en relisant et je fais corriger.
 
