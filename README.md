@@ -1,5 +1,11 @@
 # Régulation de la tension
 
+## Contexte et but du projet
+
+Ce projet simule la régulation de tension d'un poste HTB/HTA : un automate Modbus TCP règle la prise d'un transformateur, et une IHM Node-RED supervise le poste. Le but n'est pas la régulation en elle-même. Elle sert de support pour **montrer comment Modbus est utilisé dans l'industrie et pourquoi il n'est pas fiable face à une attaque** : le protocole n'a ni authentification, ni chiffrement, ni contrôle d'origine, donc l'automate exécute les ordres de n'importe quel poste du réseau, y compris ceux d'un intrus. Un script d'audit joue cet intrus (uniquement contre l'automate simulé local) et les attaques sont mesurées, puis rejouées par des tests automatiques.
+
+**Où lire quoi** : le modèle de simulation est expliqué juste en dessous, l'utilisation de l'IA dans [Utilisation de l'IA](#utilisation-de-lia), les attentes de départ dans [Description prospective](#description-prospective-du-projet), les essais dans [Scénarios d'attaque](#scénarios-dattaque), et le bilan dans [Conclusion](#conclusion). Les détails sont dans [docs/](docs/) (voir le [tableau des documents](#structure-du-projet-et-documents)).
+
 ### Pourquoi réguler la tension ?
 
 La tension livrée aux consommateurs doit rester proche de sa valeur nominale (20 kV). Trop basse, les moteurs chauffent et les appareils s'arrêtent ; trop haute, le matériel s'abîme. Or elle baisse naturellement quand la charge augmente. Les consommateurs demandent plus de puissance (P = U × I) et, la tension étant à peu près imposée, c'est le courant I qui augmente. Ce courant traverse la résistance R du réseau, qui est fixe, et y provoque une chute de tension R × I. La tension qui reste pour les consommateurs, U_source − R × I, est donc d'autant plus basse que le courant est élevé (le soir, en hiver avec le chauffage) : à prise fixe, elle perd environ 1 kV entre une nuit d'été et un soir d'hiver. On régule donc en changeant la prise du transformateur (environ 0,25 kV par prise) : on la monte quand la tension est trop basse, on la descend quand elle est trop haute.
@@ -33,12 +39,11 @@ U_{HTA} = 20 \times \left(1 + 0{,}0125 \times (\text{prise} - 9)\right) - 0{,}00
 \end{aligned}
 $$
 
-## Contexte
+### Comment j'ai conçu le modèle physique
 
-Le projet représente un système industriel simple, la régulation de tension d'un poste HTB/HTA,
-piloté par un automate Modbus TCP et supervisé par une IHM Node-RED. Il sert ensuite à montrer
-qu'un protocole industriel sans authentification comme Modbus accepte les ordres de n'importe quel
-poste du réseau.
+Je suis parti de la grandeur à réguler : la tension de sortie du poste, nominale à 20 kV. Elle dépend de trois choses seulement : la tension reçue du réseau amont (HTB), le rapport de transformation fixé par la prise, et la chute de tension due au courant de charge. J'ai donc écrit une seule équation, U_HTA = 20 kV × (1 + 1,25 % × (prise − 9)) − 1 V par ampère. La prise 9 est la prise neutre et il y a 17 prises, ce qui donne environ ±2 kV de plage de réglage. Le coefficient de 1 V par ampère fixe l'ordre de grandeur : avec une pointe de 950 A, la tension perd environ 1 kV par rapport à la nuit, soit quatre prises à rattraper. C'est assez pour que la régulation ait un vrai travail à faire sans saturer la plage.
+
+La charge est la perturbation. Je l'ai modélisée par une courbe horaire (creux la nuit, pointe le soir) multipliée par un facteur de saison, puis j'ai gardé la version la plus simple qui conserve le comportement utile : saison figée en hiver, tension amont fixe, courbe réduite à quelques points et seulement l'heure et la prise comme variables. L'écart avec le modèle complet reste sous une prise. La charge suit sa courbe avec une inertie de quelques secondes et le temps est accéléré (1 s réelle = 6 minutes) pour qu'une journée tienne en 4 minutes et que les essais soient observables. L'automate lit la tension toutes les 200 ms (cycle de scan) et ne bouge la prise qu'après 5 s hors bande, comme un vrai régleur en charge, qui évite de faire usure et pompage.
 
 ## Utilisation de l'IA
 
@@ -319,3 +324,25 @@ Pistes pour les corriger : n'accepter les écritures que depuis l'adresse de l'I
 fonction d'écriture au pare-feu, réduire la plage des consignes, demander une confirmation (ou deux
 opérateurs) pour passer en manuel, et faire lever une alarme par l'IHM quand une commande change alors
 qu'elle n'a rien envoyé.
+
+## Conclusion
+
+### Résultats espérés
+
+Avant les essais, j'attendais quatre choses (hypothèses H1 à H4 plus haut) : que l'automate exécute toute écriture bien formée sans distinguer l'IHM d'un intrus, que le bornage des consignes arrête une valeur absurde mais pas une valeur plausible, que la mesure de tension ne puisse pas être écrite par le réseau, et que l'arrêt du régleur ne déclenche aucune alarme immédiate.
+
+### Résultats obtenus
+
+- **H1 confirmée.** Le script d'audit, sans mot de passe, arrête le régleur, passe l'automate en manuel et force les prises : la tension perd 1,2 kV en 2 s. L'automate obéit comme il obéit à l'IHM.
+- **H2 confirmée.** Une consigne de 30 kV est refusée (alarme DI 3), mais une consigne de 22 kV est appliquée et le quartier est alimenté à 21,6 kV. L'IHM l'affiche comme un réglage d'opérateur.
+- **H3 confirmée en partie.** La tension mesurée est en lecture seule (test automatique). L'idée qu'un homme du milieu fausse l'écran de l'opérateur n'a pas été testée.
+- **H4 confirmée.** L'arrêt du régleur ne lève aucune alarme tant que la charge ne bouge pas : seul le texte « Régleur : ARRÊTÉ » change.
+
+Le projet montre donc que les seules protections réellement efficaces sont celles que l'automate implémente lui-même (le bornage), et qu'elles ne couvrent pas les valeurs plausibles. Il reste des attaques ouvertes (voir « Problèmes encore ouverts ») et des limites : tout tourne en local, sans pare-feu, et je n'ai testé ni interception du trafic ni saturation.
+
+### Ce que j'ai appris
+
+- **Modbus** : la structure en quatre blocs (CO, DI, HR, IR), les codes fonction, l'adressage base 0 et la façon dont une adresse inexistante trahit la carte mémoire. J'ai compris concrètement que ses failles sont des absences de fonctions de sécurité, pas des bogues.
+- **Modélisation d'un procédé** : partir d'une équation physique simple (chute de tension R × I, rapport de transformation), la simplifier jusqu'à ce qu'il ne reste que l'heure et la prise, et vérifier que l'écart avec le modèle complet reste acceptable.
+- **Cybersécurité industrielle** : raisonner avec la triade confidentialité, intégrité, disponibilité, formuler des hypothèses avant d'attaquer, puis les confirmer ou non par la mesure.
+- **Méthode** : découper le travail en petites étapes avec l'IA, tout vérifier moi-même (lancer l'automate, observer l'IHM, exécuter les tests) et reconnaître ce que j'ai laissé faire à l'IA.
