@@ -30,18 +30,18 @@ U_{HTA} = 20 \times \frac{U_{HTB}}{63} \times \left(1 + 0{,}0125 \times (\text{p
 \end{aligned}
 $$
 
-Pour démarrer, : plus d'aléas, saison figée en hiver (S = 1), tension amont fixée à 63 kV, et courbe de journée réduite à 4 points (4 h : 0,45 ; 9 h : 0,85 ; 19 h : 1,00). Il ne reste que l'heure et la prise comme variables, et l'écart avec le modèle complet reste inférieur à une prise (de −0,12 à +0,32 kV sur la journée). Cette version garde l'essentiel : la tension baisse quand la charge monte, et il faut remonter la prise pour compenser.
+Le modèle réellement implémenté dans l'automate est une version simplifiée : plus d'aléas, saison figée en hiver (S = 1), tension amont fixée à 63 kV, et courbe de journée donnée par 24 valeurs horaires (le tableau `PROFIL` de `plc/server.py`, interpolé entre deux heures). Il ne reste que l'heure et la prise comme variables. Cette version garde l'essentiel : la tension baisse quand la charge monte, et il faut remonter la prise pour compenser.
 
 $$
 \begin{aligned}
-I_{\text{charge}} = 950 \times P_4(h) \quad \text{(en A)}\\
+I_{\text{charge}} = 950 \times P_{24}(h) \quad \text{(en A)}\\
 U_{HTA} = 20 \times \left(1 + 0{,}0125 \times (\text{prise} - 9)\right) - 0{,}001 \times I_{\text{charge}} \quad \text{(en kV)}
 \end{aligned}
 $$
 
 ### Comment j'ai conçu le modèle physique
 
-Je suis parti de la grandeur à réguler : la tension de sortie du poste, nominale à 20 kV. Elle dépend de trois choses seulement : la tension reçue du réseau amont (HTB), le rapport de transformation fixé par la prise, et la chute de tension due au courant de charge. J'ai donc écrit une seule équation, U_HTA = 20 kV × (1 + 1,25 % × (prise − 9)) − 1 V par ampère. La prise 9 est la prise neutre et il y a 17 prises, ce qui donne environ ±2 kV de plage de réglage. Le coefficient de 1 V par ampère fixe l'ordre de grandeur : avec une pointe de 950 A, la tension perd environ 1 kV par rapport à la nuit, soit quatre prises à rattraper. C'est assez pour que la régulation ait un vrai travail à faire sans saturer la plage.
+Je suis parti de la grandeur à réguler : la tension de sortie du poste, nominale à 20 kV. Elle dépend de trois choses seulement : la tension reçue du réseau amont (HTB), le rapport de transformation fixé par la prise, et la chute de tension due au courant de charge. J'ai fixé la tension amont à 63 kV, elle n'apparaît donc plus dans l'équation retenue. J'ai donc écrit une seule équation, U_HTA = 20 kV × (1 + 1,25 % × (prise − 9)) − 1 V par ampère. La prise 9 est la prise neutre et il y a 17 prises, ce qui donne environ ±2 kV de plage de réglage. Le coefficient de 1 V par ampère fixe l'ordre de grandeur : entre le creux de nuit (428 A) et la pointe (950 A), la tension perd environ 0,5 kV, soit deux prises à rattraper. C'est assez pour que la régulation ait un vrai travail à faire sans saturer la plage.
 
 ![Charge du poste selon le jour et l'heure : creux de nuit, pointe du soir à 950 A, saison figée en hiver dans le modèle retenu](docs/captures/modele_charge_jour_heure.png)
 
@@ -51,7 +51,7 @@ La carte ci-dessus représente mon modèle initial, plus complet : la charge du 
 
 Ce graphique montre ce qui est en place dans l'automate : la charge suit le profil horaire (creux de 428 A à 4 h, pointe de 950 A à 19 h), et à prise neutre la tension reste toujours sous le seuil bas (de 19 572 V à 19 050 V). C'est pourquoi la régulation doit monter la prise.
 
-La charge est la perturbation. Je l'ai modélisée par une courbe horaire (creux la nuit, pointe le soir) multipliée par un facteur de saison, puis j'ai gardé la version la plus simple qui conserve le comportement utile : saison figée en hiver, tension amont fixe, courbe réduite à quelques points et seulement l'heure et la prise comme variables. L'écart avec le modèle complet reste sous une prise. La charge suit sa courbe avec une inertie de quelques secondes et le temps est accéléré (1 s réelle = 6 minutes) pour qu'une journée tienne en 4 minutes et que les essais soient observables. L'automate lit la tension toutes les 200 ms (cycle de scan) et ne bouge la prise qu'après 5 s hors bande, comme un vrai régleur en charge, qui évite de faire usure et pompage.
+La charge est la perturbation : elle suit sa courbe horaire avec une inertie de quelques secondes, et le temps est accéléré (1 s réelle = 6 minutes) pour qu'une journée tienne en 4 minutes et que les essais soient observables. L'automate lit la tension toutes les 200 ms (cycle de scan) et ne bouge la prise qu'après 5 s hors bande, comme un vrai régleur en charge, pour éviter l'usure et les oscillations.
 
 ## Utilisation de l'IA
 
