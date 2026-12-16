@@ -55,7 +55,7 @@ J'ai utilisé un assistant IA, **Claude Sonnet 5.5 (effort « medium »)**, dans
 | Tests (`tests/`) | Écrits à partir de ma demande. |
 | Documents (analyse de risques, cartographie mémoire, rapport d'audit) | Rédaction et mise en forme. |
 
-Claude n'a pas choisi le sujet ni décidé du périmètre du projet.
+Plutôt que d'exploser ma fenêtre de contexte et de perdre en précision sur des conversations à rallonge, je demande à l'agent de me générer un fichier de passation (fait, décisions, reste à faire, fichiers touchés) et je repars sur une conversation vierge avec. Ça économise des tokens et garde le contexte propre.
 
 ### Outil et modèle
 
@@ -66,9 +66,13 @@ Claude n'a pas choisi le sujet ni décidé du périmètre du projet.
 - **Données envoyées** : le code et les documents du projet. Le projet ne contient aucun secret et la cible des essais est
   l'automate simulé local (127.0.0.1).
 
+### Contraintes liées aux modèles d'IA
+
+Sur la partie audit et tests d'intrusion (cli/modbus_audit.py et scénarios d'attaque), les modèles récents ont bloqué plusieurs demandes par mesure de sécurité, même en précisant que la cible était un automate simulé en local (127.0.0.1). J'ai dû basculer sur un modèle plus ancien et moins restrictif pour générer le client d'audit, tout en limitant strictement les essais à mon environnement local isolé.
+
 ### Méthode de travail
 
-1. **Cadrer moi-même.** Avant de demander quoi que ce soit, je décide du sujet (régulation de tension d'un poste HTB/HTA),
+1. **Cadre** Avant de demander quoi que ce soit, je décide du sujet (régulation de tension d'un poste HTB/HTA),
    de l'architecture (automate, IHM, script d'audit, tout en Modbus TCP) et de ce qui est hors périmètre. Ce cadrage est
    écrit dans la « Description prospective du projet », rédigée avant les essais.
 2. **Demander par petites étapes.** Une demande = une tâche précise (« lance l'automate », « sépare le projet en
@@ -79,8 +83,6 @@ Claude n'a pas choisi le sujet ni décidé du périmètre du projet.
    attaques moi-même avant de garder un résultat. Un résultat n'est pas écrit dans l'analyse tant qu'il n'a pas été vu.
 5. **Corriger quand c'est faux.** Claude se trompe : par exemple, en modifiant ce README, il a supprimé par erreur le titre
    d'une section ; je l'ai vu en relisant, et il l'a rétabli. Les erreurs de ce genre sont la raison de la relecture.
-6. **Garder la trace.** Chaque étape est dans l'historique git, et les modifications faites avec Claude portent la mention
-   `Co-Authored-By`.
 
 ## Description prospective du projet
 
@@ -201,14 +203,6 @@ uv run pytest
 uv run ruff format .
 uv run ruff check .
 ```
-
-## Cadre éthique et légal
-
-Accéder ou se maintenir sans autorisation dans un système informatique, ou en fausser le fonctionnement,
-est un délit en France (articles 323-1 à 323-3 du Code pénal), y compris sur le réseau de l'université.
-Les essais d'attaque de ce projet ne visent que l'automate simulé, sur le poste local ou sur le réseau
-isolé de la salle de TP.
-
 ## Cybersécurité : les failles de Modbus TCP
 
 Modbus date de 1979. Il a été conçu pour relier un automate à quelques équipements sur une liaison série, dans un
