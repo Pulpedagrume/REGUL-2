@@ -55,9 +55,7 @@ La charge est la perturbation. Je l'ai modélisée par une courbe horaire (creux
 
 ## Utilisation de l'IA
 
-J'ai utilisé un assistant IA, **Claude Sonnet 5.5 (effort « medium »)**, dans Claude Code. Voici ce qu'il a fait :
-
-Avant de solliciter Claude Code, je passe par Gemini pour mettre à plat le contexte et formuler des consignes précises. Cet alignement en amont évite les approximations et rend l'exécution beaucoup plus fiable.
+J'ai utilisé **Claude Sonnet 5.5 (effort « medium »)** dans Claude Code pour réaliser le projet, et Gemini en amont pour préparer mes demandes. Répartition du travail :
 
 | Partie | Ce que Claude a fait |
 |---|---|
@@ -68,7 +66,11 @@ Avant de solliciter Claude Code, je passe par Gemini pour mettre à plat le cont
 | Tests (`tests/`) | Écrits à partir de ma demande. |
 | Documents (analyse de risques, cartographie mémoire, rapport d'audit) | Rédaction et mise en forme. |
 
-Plutôt que d'exploser ma fenêtre de contexte et de perdre en précision sur des conversations à rallonge, je demande à l'agent de me générer un fichier de passation (fait, décisions, reste à faire, fichiers touchés) et je repars sur une conversation vierge avec. Ça économise des tokens et garde le contexte propre.
+**Préparer avant de demander.** Avant de solliciter Claude Code, je passe par Gemini pour mettre à plat le contexte et formuler des consignes précises. Cet alignement en amont limite les approximations : l'agent reçoit une tâche claire plutôt qu'une idée vague.
+
+**Maîtriser le contexte.** Plus une conversation s'allonge, plus le modèle perd en précision et plus elle consomme de tokens. Quand elle devient longue, je demande à l'agent un fichier de passation (ce qui est fait, les décisions prises, ce qui reste à faire, les fichiers touchés) et je repars d'une conversation vierge avec ce fichier. Le contexte reste ciblé et chaque session démarre avec l'essentiel.
+
+**Vérifier moi-même.** Je ne garde rien que je n'ai pas contrôlé : je lance l'automate, je regarde l'IHM, j'exécute `uv run pytest` et j'observe les attaques avant de les écrire dans l'analyse. Quand l'IA se trompe, je le vois en relisant et je fais corriger.
 
 ### Outil et modèle
 
@@ -82,18 +84,6 @@ Plutôt que d'exploser ma fenêtre de contexte et de perdre en précision sur de
 ### Contraintes liées aux modèles d'IA
 
 Sur la partie audit et tests d'intrusion (`cli/modbus_audit.py` et scénarios d'attaque), les modèles récents ont bloqué plusieurs demandes par mesure de sécurité, même en précisant que la cible était un automate simulé en local (127.0.0.1). J'ai dû basculer sur un modèle plus ancien et moins restrictif pour générer le client d'audit, tout en limitant strictement les essais à mon environnement local isolé.
-
-### Méthode de travail
-
-1. **Cadre.** J'ai entièrement conçu le système avant d'ouvrir l'IA : le modèle physique de régulation HTB/HTA, l'architecture globale (automate, IHM, script d'audit en Modbus TCP), la cartographie mémoire et le périmètre des tests.
-2. **Demander par petites étapes.** Une demande = une tâche précise (« lance l'automate », « sépare le projet en
-   parties »), jamais « fais tout le projet ».
-3. **Donner le contexte.** Claude lit le README et le code du dépôt ; je précise la contrainte quand elle compte (par
-   exemple : « ce qui est simple, je le fais ; ce qui est trop technique, c'est Claude »).
-4. **Vérifier ce qu'il produit.** Je lance l'automate, je regarde l'IHM, j'exécute `uv run pytest` et j'observe les
-   attaques moi-même avant de garder un résultat. Un résultat n'est pas écrit dans l'analyse tant qu'il n'a pas été vu.
-5. **Corriger quand c'est faux.** Claude se trompe : par exemple, en modifiant ce README, il a supprimé par erreur le titre
-   d'une section ; je l'ai vu en relisant, et il l'a rétabli. Les erreurs de ce genre sont la raison de la relecture.
 
 ## Description prospective du projet
 
