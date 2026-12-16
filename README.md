@@ -143,7 +143,6 @@ Le README est le point d'entrée : tous les autres documents sont listés ici, c
 | Document | Rôle | À ouvrir pour |
 |---|---|---|
 | [docs/cartographie-memoire.md](docs/cartographie-memoire.md) | Carte mémoire de l'automate (adresse, symbole, type, unité, accès) | Écrire un client ou modifier l'IHM |
-| [table-adresses.csv](table-adresses.csv) | La même carte en tableau, pour un tableur | Joindre la carte à un document |
 | [docs/analyse-risques.md](docs/analyse-risques.md) | Essais d'attaque, failles de Modbus en détail, contre-mesures | Évaluer les risques |
 | [docs/rapport-audit.md](docs/rapport-audit.md) | Rapport produit par la commande `report` à partir du journal | Voir un exemple de sortie du script |
 | [docs/captures/](docs/captures/) | Captures de l'IHM pendant les essais | Voir l'effet des attaques |
