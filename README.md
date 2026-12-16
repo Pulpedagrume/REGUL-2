@@ -11,14 +11,14 @@ Ce projet simule la régulation de tension d'un poste HTB/HTA : un automate Modb
 La tension livrée aux consommateurs doit rester proche de sa valeur nominale (20 kV). Trop basse, les moteurs chauffent et les appareils s'arrêtent ; trop haute, le matériel s'abîme. Or elle baisse naturellement quand la charge augmente. Les consommateurs demandent plus de puissance (P = U × I) et, la tension étant à peu près imposée, c'est le courant I qui augmente. Ce courant traverse la résistance R du réseau, qui est fixe, et y provoque une chute de tension R × I. La tension qui reste pour les consommateurs, U_source − R × I, est donc d'autant plus basse que le courant est élevé (le soir, en hiver avec le chauffage) : à prise fixe, elle perd environ 1 kV entre une nuit d'été et un soir d'hiver. On régule donc en changeant la prise du transformateur (environ 0,25 kV par prise) : on la monte quand la tension est trop basse, on la descend quand elle est trop haute.
 
 ## Modèle de simulation de la tension
-La tension de sortie U_HTA ne dépend pas directement du jour :
-Elle découle d'une chaîne de calcul. L'heure fait varier la charge et la tension du réseau (courbe type de la journée P(h), avec un creux la nuit et une pointe le soir).
-Le jour fait varier la charge selon la saison S(jour).
-Cette variation est représentée par un facteur allant de 0 à 1 : plus ce facteur est élevé, plus il y a de charge sur le réseau. Par exemple, en hiver, le facteur est maximal (1) : le chauffage électrique fait monter la consommation, la charge est élevée et la tension baisse davantage. En été, le facteur est plus faible (0,6) : la charge est environ 40 % plus basse et la chute de tension est moins marquée.
 
-. La prise du régleur ajuste le rapport de transformation (1,25 % par prise, 0,25 kV environ).
+La tension de sortie U_HTA ne dépend pas directement du jour : elle découle d'une chaîne de calcul.
 
-Le modèle complet ajoute deux petits aléas lents, qui rendent chaque journée différente :
+- **L'heure** fait varier la charge et la tension du réseau (courbe type de la journée P(h), avec un creux la nuit et une pointe le soir).
+- **Le jour** fait varier la charge selon la saison S(jour). Cette variation est représentée par un facteur allant de 0 à 1 : plus ce facteur est élevé, plus il y a de charge sur le réseau. Par exemple, en hiver, le facteur est maximal (1) : le chauffage électrique fait monter la consommation, la charge est élevée et la tension baisse davantage. En été, le facteur est plus faible (0,6) : la charge est environ 40 % plus basse et la chute de tension est moins marquée.
+- **La prise du régleur** ajuste le rapport de transformation (1,25 % par prise, soit environ 0,25 kV).
+
+Le modèle complet prévoyait aussi deux petits aléas lents, qui rendent chaque journée différente ; ils ne sont pas détaillés ici. Sans eux, il s'écrit :
 
 $$
 \begin{aligned}
